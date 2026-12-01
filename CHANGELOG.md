@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-01
+
+### Fixed
+- The impact strip no longer shows a zeroed-out savings readout before your first on-device reply; it appears once there is something to report.
+- Resetting impact stats now asks for a second tap, so a stray tap in the details dialog cannot wipe your history.
+- Chat bubbles keep a comfortable max width instead of stretching edge to edge on short messages.
+- The reply speed line and "Save to file" now share one row instead of stacking two.
+- Long model names shrink to one line with an ellipsis so the fit badge and status chip never get pushed off the card.
+- The download integrity line uses proper spacing instead of hardcoded spaces.
+
 ## [0.3.2] - 2026-11-28
 
 ### Added
@@ -96,5 +106,6 @@
 - Docs: threat model, security policy, architecture plan.
 - Brand: aperture mark (SVG + PNG), dark and light lockups, app icon.
 - llama.cpp v1.1.0 engine over a JNI bridge, built from source; basic chat screen with model picking.
+
 
 
