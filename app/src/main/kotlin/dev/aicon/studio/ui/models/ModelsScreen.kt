@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -43,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -216,29 +219,31 @@ private fun ModelCard(
                 Text(
                     info.title,
                     style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 ReadinessBadge(info.readiness)
-                PhoneCheck.fitFor(info.ramMb)?.let { fit ->
-                    val (bg, fg) = when (fit) {
-                        PhoneCheck.Fit.GOOD ->
-                            MaterialTheme.colorScheme.primaryContainer to
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                        PhoneCheck.Fit.TIGHT ->
-                            MaterialTheme.colorScheme.tertiaryContainer to
-                                MaterialTheme.colorScheme.onTertiaryContainer
-                        PhoneCheck.Fit.TOO_BIG ->
-                            MaterialTheme.colorScheme.errorContainer to
-                                MaterialTheme.colorScheme.onErrorContainer
-                    }
-                    Surface(color = bg, shape = MaterialTheme.shapes.small) {
-                        Text(
-                            fit.label,
-                            color = fg,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
+            }
+            PhoneCheck.fitFor(info.ramMb)?.let { fit ->
+                val (bg, fg) = when (fit) {
+                    PhoneCheck.Fit.GOOD ->
+                        MaterialTheme.colorScheme.primaryContainer to
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                    PhoneCheck.Fit.TIGHT ->
+                        MaterialTheme.colorScheme.tertiaryContainer to
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                    PhoneCheck.Fit.TOO_BIG ->
+                        MaterialTheme.colorScheme.errorContainer to
+                            MaterialTheme.colorScheme.onErrorContainer
+                }
+                Surface(color = bg, shape = MaterialTheme.shapes.small) {
+                    Text(
+                        fit.label,
+                        color = fg,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
                 }
             }
             Text(info.summary, style = MaterialTheme.typography.bodySmall)
@@ -280,8 +285,9 @@ private fun ModelCard(
                 state?.status == ModelManager.Status.VERIFYING -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            "  Checking integrity...",
+                            "Checking integrity...",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -422,3 +428,4 @@ private fun PhoneCheckCard(onRun: () -> Unit) {
 private fun formatSize(bytes: Long): String =
     if (bytes >= 1_000_000_000) "%.2f GB".format(bytes / 1e9)
     else "%.0f MB".format(bytes / 1e6)
+
