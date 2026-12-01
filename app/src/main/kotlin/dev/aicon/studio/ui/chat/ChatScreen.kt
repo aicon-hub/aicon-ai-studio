@@ -360,7 +360,11 @@ private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start,
         ) {
+            if (msg.fromUser) {
+                Spacer(modifier = Modifier.weight(0.12f))
+            }
             Surface(
+                modifier = Modifier.weight(0.88f, fill = false),
                 color = if (msg.fromUser) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = if (msg.fromUser) MaterialTheme.colorScheme.onPrimary
@@ -396,19 +400,26 @@ private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
                     )
                 }
             }
-        }
-        msg.speedText?.let {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (!msg.fromUser) {
+                Spacer(modifier = Modifier.weight(0.12f))
             }
         }
-        if (onSave != null) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = onSave) { Text("Save to file") }
+        if (msg.speedText != null || onSave != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                msg.speedText?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                } ?: Spacer(modifier = Modifier.weight(1f))
+                if (onSave != null) {
+                    TextButton(onClick = onSave) { Text("Save to file") }
+                }
             }
         }
     }
@@ -417,7 +428,7 @@ private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
 @Composable
 private fun ImpactStrip(context: android.content.Context) {
     Savings.version // recompose on new tokens
-    if (!Savings.enabled) return
+    if (!Savings.enabled || Savings.totalTokens <= 0) return
     var showDetails by remember { mutableStateOf(false) }
     val streak = Savings.streak(context)
     val level = Savings.level()
@@ -443,6 +454,7 @@ private fun ImpactStrip(context: android.content.Context) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
     }
+    var confirmReset by remember { mutableStateOf(false) }
     if (showDetails) {
         AlertDialog(
             onDismissRequest = { showDetails = false },
@@ -465,9 +477,13 @@ private fun ImpactStrip(context: android.content.Context) {
             dismissButton = {
                 Row {
                     TextButton(onClick = {
-                        Savings.reset(context)
-                        showDetails = false
-                    }) { Text("Reset") }
+                        if (confirmReset) {
+                            Savings.reset(context)
+                            showDetails = false
+                        } else {
+                            confirmReset = true
+                        }
+                    }) { Text(if (confirmReset) "Tap again to reset" else "Reset") }
                     TextButton(onClick = { showDetails = false }) { Text("Close") }
                 }
             },
@@ -504,3 +520,4 @@ private fun queryDisplayName(resolver: android.content.ContentResolver, uri: and
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
     }.getOrNull()
+
