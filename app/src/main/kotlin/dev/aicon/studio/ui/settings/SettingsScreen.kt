@@ -2,6 +2,9 @@ package dev.aicon.studio.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import dev.aicon.studio.ui.theme.Palettes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -107,6 +110,87 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 )
                                 .clickable { AppSettings.setAccent(context, argb) },
                         )
+                    }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Colour theme", style = MaterialTheme.typography.titleMedium)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val none = AppSettings.paletteId.isEmpty()
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(
+                                width = if (none) 2.dp else 1.dp,
+                                color = if (none) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                shape = RoundedCornerShape(12.dp),
+                            )
+                            .clickable { AppSettings.setPalette(context, "") }
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Row {
+                            AppSettings.accentChoices.take(3).forEach { argb ->
+                                Box(Modifier.size(18.dp).background(Color(argb)))
+                            }
+                        }
+                        Text("Default", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Palettes.all.forEach { p ->
+                        val sel = AppSettings.paletteId == p.id
+                        Column(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(
+                                    width = if (sel) 2.dp else 1.dp,
+                                    color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(12.dp),
+                                )
+                                .clickable { AppSettings.setPalette(context, p.id) }
+                                .padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row {
+                                p.shades.forEach { argb ->
+                                    Box(Modifier.size(18.dp).background(Color(argb)))
+                                }
+                            }
+                            Text(p.name, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                val pal = Palettes.byId(AppSettings.paletteId)
+                if (pal != null) {
+                    Text("Customize", style = MaterialTheme.typography.bodyMedium)
+                    @Composable
+                    fun slot(label: String, current: Long, set: (Long) -> Unit) {
+                        Text(label, style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pal.shades.forEach { argb ->
+                                val on = current == argb
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(argb))
+                                        .border(
+                                            width = if (on) 3.dp else 1.dp,
+                                            color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                                            shape = CircleShape,
+                                        )
+                                        .clickable { set(argb) },
+                                )
+                            }
+                        }
+                    }
+                    slot("Accent", AppSettings.customAccent) { AppSettings.setCustomAccent(context, it) }
+                    slot("Background", AppSettings.customBackground) { AppSettings.setCustomBackground(context, it) }
+                    slot("Surface", AppSettings.customSurface) { AppSettings.setCustomSurface(context, it) }
+                    TextButton(onClick = { AppSettings.resetPalette(context) }) {
+                        Text("Reset to palette")
                     }
                 }
             }
@@ -229,4 +313,5 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
     }
 }
+
 
