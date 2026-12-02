@@ -2,6 +2,8 @@ package dev.aicon.studio.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.OutlinedTextField
 import dev.aicon.studio.ui.theme.Palettes
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
@@ -168,7 +170,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                     @Composable
                     fun slot(label: String, current: Long, set: (Long) -> Unit) {
                         Text(label, style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             pal.shades.forEach { argb ->
                                 val on = current == argb
                                 Box(
@@ -185,10 +190,29 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 )
                             }
                         }
+                        var hex by remember(current) {
+                            mutableStateOf(if (current == 0L) "" else "%06X".format(current and 0xFFFFFFL))
+                        }
+                        val bad = hex.isNotEmpty() && hex.length != 6
+                        OutlinedTextField(
+                            value = hex,
+                            onValueChange = { raw ->
+                                val v = raw.uppercase().filter { it in "0123456789ABCDEF" }.take(6)
+                                hex = v
+                                if (v.length == 6) set(0xFF000000L or v.toLong(16))
+                            },
+                            modifier = Modifier.width(190.dp),
+                            singleLine = true,
+                            label = { Text("Hex colour") },
+                            prefix = { Text("#") },
+                            isError = bad,
+                            supportingText = { if (bad) Text("Use 6 hex digits, like 7C5CFF") },
+                        )
                     }
                     slot("Accent", AppSettings.customAccent) { AppSettings.setCustomAccent(context, it) }
                     slot("Background", AppSettings.customBackground) { AppSettings.setCustomBackground(context, it) }
                     slot("Surface", AppSettings.customSurface) { AppSettings.setCustomSurface(context, it) }
+                    slot("Text", AppSettings.customText) { AppSettings.setCustomText(context, it) }
                     TextButton(onClick = { AppSettings.resetPalette(context) }) {
                         Text("Reset to palette")
                     }
