@@ -99,7 +99,7 @@ private fun paletteScheme(p: Palette, darkTheme: Boolean): ColorScheme {
     val surf = custom(AppSettings.customSurface)
         ?: if (darkTheme) s[0].mix(s[1], 0.35f) else s[5].mix(Color.White, 0.5f)
     val dark = bg.luminance() < 0.5f
-    val ink = if (dark) s[5] else s[0]
+    val ink = custom(AppSettings.customText) ?: if (dark) s[5] else s[0]
     val onAccent = if (accent.luminance() > 0.5f) s[0] else Color.White
     val variant = surf.mix(accent, 0.15f)
     val onVariant = ink.mix(surf, 0.3f)
