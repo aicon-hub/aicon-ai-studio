@@ -33,6 +33,8 @@ object AppSettings {
         private set
     var customSurface by mutableLongStateOf(0L)
         private set
+    var customText by mutableLongStateOf(0L)
+        private set
 
     /** Decode threads; 0 means auto (scales with the core count). */
     var perfThreads by mutableStateOf(0)
@@ -61,6 +63,7 @@ object AppSettings {
     private const val KEY_C_ACCENT = "custom_accent"
     private const val KEY_C_BG = "custom_background"
     private const val KEY_C_SURFACE = "custom_surface"
+    private const val KEY_C_TEXT = "custom_text"
     private const val KEY_PERF_THREADS = "perf_threads"
     private const val KEY_PERF_CTX = "perf_context_size"
     private const val KEY_PERF_KV_Q8 = "perf_kv_q8"
@@ -92,6 +95,7 @@ object AppSettings {
         customAccent = prefs.getLong(KEY_C_ACCENT, 0L)
         customBackground = prefs.getLong(KEY_C_BG, 0L)
         customSurface = prefs.getLong(KEY_C_SURFACE, 0L)
+        customText = prefs.getLong(KEY_C_TEXT, 0L)
         perfThreads = prefs.getInt(KEY_PERF_THREADS, 0)
         perfContextSize = prefs.getInt(KEY_PERF_CTX, 2048)
         perfKvQ8 = prefs.getBoolean(KEY_PERF_KV_Q8, false)
@@ -115,8 +119,9 @@ object AppSettings {
         customAccent = 0L
         customBackground = 0L
         customSurface = 0L
+        customText = 0L
         prefs(context).edit().putString(KEY_PALETTE, id)
-            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).apply()
+            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).putLong(KEY_C_TEXT, 0L).apply()
     }
 
     fun setCustomAccent(context: Context, argb: Long) {
@@ -134,13 +139,19 @@ object AppSettings {
         prefs(context).edit().putLong(KEY_C_SURFACE, argb).apply()
     }
 
+    fun setCustomText(context: Context, argb: Long) {
+        customText = argb
+        prefs(context).edit().putLong(KEY_C_TEXT, argb).apply()
+    }
+
     /** Drop per-slot tweaks and go back to the palette as shipped. */
     fun resetPalette(context: Context) {
         customAccent = 0L
         customBackground = 0L
         customSurface = 0L
+        customText = 0L
         prefs(context).edit()
-            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).apply()
+            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).putLong(KEY_C_TEXT, 0L).apply()
     }
 
     fun setPerfThreads(context: Context, threads: Int) {
