@@ -22,6 +22,18 @@ object AppSettings {
     var accentArgb by mutableLongStateOf(BRAND_IRIS)
         private set
 
+    /** Selected colour palette id; empty means the default AiCoN iris look. */
+    var paletteId by mutableStateOf("")
+        private set
+
+    /** Per-slot colour overrides on top of a palette; 0 means use the palette. */
+    var customAccent by mutableLongStateOf(0L)
+        private set
+    var customBackground by mutableLongStateOf(0L)
+        private set
+    var customSurface by mutableLongStateOf(0L)
+        private set
+
     /** Decode threads; 0 means auto (scales with the core count). */
     var perfThreads by mutableStateOf(0)
         private set
@@ -45,6 +57,10 @@ object AppSettings {
     private const val PREFS = "aicon_settings"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_ACCENT = "accent_argb"
+    private const val KEY_PALETTE = "palette_id"
+    private const val KEY_C_ACCENT = "custom_accent"
+    private const val KEY_C_BG = "custom_background"
+    private const val KEY_C_SURFACE = "custom_surface"
     private const val KEY_PERF_THREADS = "perf_threads"
     private const val KEY_PERF_CTX = "perf_context_size"
     private const val KEY_PERF_KV_Q8 = "perf_kv_q8"
@@ -72,6 +88,10 @@ object AppSettings {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: ThemeMode.SYSTEM.name)
         }.getOrDefault(ThemeMode.SYSTEM)
         accentArgb = prefs.getLong(KEY_ACCENT, BRAND_IRIS)
+        paletteId = prefs.getString(KEY_PALETTE, "") ?: ""
+        customAccent = prefs.getLong(KEY_C_ACCENT, 0L)
+        customBackground = prefs.getLong(KEY_C_BG, 0L)
+        customSurface = prefs.getLong(KEY_C_SURFACE, 0L)
         perfThreads = prefs.getInt(KEY_PERF_THREADS, 0)
         perfContextSize = prefs.getInt(KEY_PERF_CTX, 2048)
         perfKvQ8 = prefs.getBoolean(KEY_PERF_KV_Q8, false)
@@ -87,6 +107,40 @@ object AppSettings {
     fun setAccent(context: Context, argb: Long) {
         accentArgb = argb
         prefs(context).edit().putLong(KEY_ACCENT, argb).apply()
+    }
+
+    /** Pick a palette (empty id = default look). Clears per-slot tweaks. */
+    fun setPalette(context: Context, id: String) {
+        paletteId = id
+        customAccent = 0L
+        customBackground = 0L
+        customSurface = 0L
+        prefs(context).edit().putString(KEY_PALETTE, id)
+            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).apply()
+    }
+
+    fun setCustomAccent(context: Context, argb: Long) {
+        customAccent = argb
+        prefs(context).edit().putLong(KEY_C_ACCENT, argb).apply()
+    }
+
+    fun setCustomBackground(context: Context, argb: Long) {
+        customBackground = argb
+        prefs(context).edit().putLong(KEY_C_BG, argb).apply()
+    }
+
+    fun setCustomSurface(context: Context, argb: Long) {
+        customSurface = argb
+        prefs(context).edit().putLong(KEY_C_SURFACE, argb).apply()
+    }
+
+    /** Drop per-slot tweaks and go back to the palette as shipped. */
+    fun resetPalette(context: Context) {
+        customAccent = 0L
+        customBackground = 0L
+        customSurface = 0L
+        prefs(context).edit()
+            .putLong(KEY_C_ACCENT, 0L).putLong(KEY_C_BG, 0L).putLong(KEY_C_SURFACE, 0L).apply()
     }
 
     fun setPerfThreads(context: Context, threads: Int) {
@@ -117,3 +171,4 @@ object AppSettings {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
+
