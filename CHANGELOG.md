@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-02
+
+### Added
+- Ten colour themes in Settings: Midnight Emerald, Sunset Coral, Arctic Ice, Royal Sapphire, Champagne Gold, Dusty Rose, Cyber Lime, Teal Ocean, Amethyst and Burnt Copper. Each has six shades.
+- Customize a theme: pick the accent, background and surface from the theme's own shades, or tap Reset to palette.
+- The default look is unchanged. Choose Default to go back to it.
+
 ## [0.3.3] - 2026-12-01
 
 ### Fixed
@@ -106,6 +113,7 @@
 - Docs: threat model, security policy, architecture plan.
 - Brand: aperture mark (SVG + PNG), dark and light lockups, app icon.
 - llama.cpp v1.1.0 engine over a JNI bridge, built from source; basic chat screen with model picking.
+
 
 
 
