@@ -1,6 +1,7 @@
 package dev.aicon.studio.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,10 @@ fun AiCoNStudioTheme(
     accent: Color = BrandIris,
     content: @Composable () -> Unit,
 ) {
-    val scheme = if (darkTheme) {
+    val palette = Palettes.byId(AppSettings.paletteId)
+    val scheme = if (palette != null) {
+        paletteScheme(palette, darkTheme)
+    } else if (darkTheme) {
         darkColorScheme(
             primary = accent,
             onPrimary = Color.White,
@@ -79,6 +84,46 @@ fun AiCoNStudioTheme(
             typography = AiCoNTypography,
             shapes = AiCoNShapes,
             content = content,
+        )
+    }
+}
+
+
+private fun custom(argb: Long): Color? = if (argb == 0L) null else Color(argb)
+
+/** Build a scheme from a palette's six shades, with optional per-slot tweaks. */
+private fun paletteScheme(p: Palette, darkTheme: Boolean): ColorScheme {
+    val s = p.shades.map { Color(it) }
+    val accent = custom(AppSettings.customAccent) ?: if (darkTheme) s[3] else s[2]
+    val bg = custom(AppSettings.customBackground) ?: if (darkTheme) s[0] else s[5]
+    val surf = custom(AppSettings.customSurface)
+        ?: if (darkTheme) s[0].mix(s[1], 0.35f) else s[5].mix(Color.White, 0.5f)
+    val dark = bg.luminance() < 0.5f
+    val ink = if (dark) s[5] else s[0]
+    val onAccent = if (accent.luminance() > 0.5f) s[0] else Color.White
+    val variant = surf.mix(accent, 0.15f)
+    val onVariant = ink.mix(surf, 0.3f)
+    val outline = ink.mix(surf, 0.7f)
+    val primaryContainer = if (dark) accent.mix(surf, 0.7f) else accent.mix(Color.White, 0.8f)
+    return if (dark) {
+        darkColorScheme(
+            primary = accent, onPrimary = onAccent,
+            primaryContainer = primaryContainer, onPrimaryContainer = ink,
+            secondary = accent.mix(ink, 0.3f), onSecondary = s[0],
+            secondaryContainer = variant, onSecondaryContainer = ink,
+            tertiaryContainer = TertiaryContainerDark, onTertiaryContainer = OnTertiaryContainerDark,
+            background = bg, onBackground = ink, surface = surf, onSurface = ink,
+            surfaceVariant = variant, onSurfaceVariant = onVariant, outline = outline,
+        )
+    } else {
+        lightColorScheme(
+            primary = accent, onPrimary = onAccent,
+            primaryContainer = primaryContainer, onPrimaryContainer = ink,
+            secondary = accent.mix(ink, 0.3f), onSecondary = Color.White,
+            secondaryContainer = variant, onSecondaryContainer = ink,
+            tertiaryContainer = TertiaryContainerLight, onTertiaryContainer = OnTertiaryContainerLight,
+            background = bg, onBackground = ink, surface = surf, onSurface = ink,
+            surfaceVariant = variant, onSurfaceVariant = onVariant, outline = outline,
         )
     }
 }
