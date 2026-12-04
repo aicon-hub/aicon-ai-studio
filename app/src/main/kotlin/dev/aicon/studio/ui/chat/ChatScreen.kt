@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -91,6 +92,8 @@ fun ChatScreen(
     val agentMode by vm.agentMode.collectAsStateWithLifecycle()
     val approval by vm.approval.collectAsStateWithLifecycle()
     val liveSpeed by vm.liveSpeed.collectAsStateWithLifecycle()
+    val status by vm.status.collectAsStateWithLifecycle()
+    val pendingNote by vm.pendingNote.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
@@ -131,6 +134,12 @@ fun ChatScreen(
                 vm.setPendingImage(dest.absolutePath)
             }
         }
+    }
+
+    // Video pick: same explicit-pick rule. The video is read in place and
+    // reduced to a few small frames; it is never copied or uploaded.
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.attachVideo(uri)
     }
 
     // Export goes through the system picker, so the user chooses where.
@@ -300,10 +309,19 @@ fun ChatScreen(
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
+            status?.let { text ->
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(text, style = MaterialTheme.typography.bodySmall)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
             pendingImage?.let {
                 AssistChip(
                     onClick = { vm.clearPendingImage() },
-                    label = { Text("Photo attached") },
+                    label = { Text(pendingNote ?: "Photo attached") },
                     trailingIcon = {
                         Icon(Icons.Default.Close, contentDescription = "Remove photo")
                     },
@@ -323,6 +341,9 @@ fun ChatScreen(
                 if (visionReady) {
                     TextButton(onClick = { imagePicker.launch("image/*") }) {
                         Text("Photo")
+                    }
+                    TextButton(onClick = { videoPicker.launch("video/*") }) {
+                        Text("Video")
                     }
                 }
                 OutlinedTextField(
@@ -520,4 +541,5 @@ private fun queryDisplayName(resolver: android.content.ContentResolver, uri: and
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
     }.getOrNull()
+
 
