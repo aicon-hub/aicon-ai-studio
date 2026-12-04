@@ -59,6 +59,11 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
         imagePath: String,
         nPredict: Int,
     ): Int
+    private external fun nativeProcessUserPromptWithVideo(
+        prompt: String,
+        videoPath: String,
+        nPredict: Int,
+    ): Int
     private external fun nativeGenerateTokens(maxPieces: Int): Array<String>
     private external fun nativeGetPerfStats(): DoubleArray
     private external fun nativeRunBenchmark(): DoubleArray
@@ -164,6 +169,15 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
             if (nativeProcessUserPrompt(prompt, MAX_PREDICT_TOKENS) != 0) {
                 throw EngineException("Prompt processing failed.")
             }
+        } else if (imagePath.endsWith(VIDEO_EXTENSION)) {
+            when (val code = nativeProcessUserPromptWithVideo(prompt, imagePath, MAX_PREDICT_TOKENS)) {
+                0 -> Unit
+                1 -> throw EngineException("This model cannot see video. Load a vision model from the Models screen.")
+                2 -> throw EngineException("The video frames could not be read. Pick the clip again.")
+                3 -> throw EngineException("This model could not take the video as input. Try a photo instead.")
+                4 -> throw EngineException("The video does not fit the remaining chat context. Start a new chat or pick a shorter clip.")
+                else -> throw EngineException("The video could not be processed (code $code).")
+            }
         } else {
             when (nativeProcessUserPromptWithImage(prompt, imagePath, MAX_PREDICT_TOKENS)) {
                 0 -> Unit
@@ -191,6 +205,7 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
     }
 
     companion object {
+        private const val VIDEO_EXTENSION = ".aivf"
         private const val MAX_PREDICT_TOKENS = 512
         private const val GENERATE_BATCH_PIECES = 8
         private const val DEFAULT_SYSTEM_PROMPT =
@@ -201,3 +216,4 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
         }
     }
 }
+
