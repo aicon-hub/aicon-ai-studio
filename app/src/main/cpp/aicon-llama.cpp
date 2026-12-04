@@ -11,6 +11,8 @@
 #include <unistd.h>
 #include <chrono>
 #include <cstring>
+#include <cstdio>
+#include <cstdint>
 #include <sampling.h>
 
 #include "aicon-log.h"
@@ -524,6 +526,215 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPromptWith
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// Video input. The app decodes a picked video into a small frame bundle
+// ("AIVF", width, height, frame count, fps, then RGB24 frames, little
+// endian) and mtmd reads it back through this decoder, so video works
+// without ffmpeg on the phone.
+struct AivfState {
+    FILE *f = nullptr;
+    uint32_t w = 0, h = 0, n = 0, idx = 0;
+    std::vector<unsigned char> buf;
+};
+
+static void * aivf_open(void * /*user*/, const char *path, const unsigned char * /*buf*/, size_t /*len*/,
+                        mtmd_helper_video_stream_info *info) {
+    if (path == nullptr) return nullptr;
+    FILE *f = fopen(path, "rb");
+    if (f == nullptr) return nullptr;
+    unsigned char hdr[20];
+    if (fread(hdr, 1, sizeof(hdr), f) != sizeof(hdr) || memcmp(hdr, "AIVF", 4) != 0) {
+        fclose(f);
+        return nullptr;
+    }
+    uint32_t w = 0, h = 0, n = 0;
+    float fps = 0.0f;
+    memcpy(&w, hdr + 4, 4);
+    memcpy(&h, hdr + 8, 4);
+    memcpy(&n, hdr + 12, 4);
+    memcpy(&fps, hdr + 16, 4);
+    if (w == 0 || h == 0 || n == 0 || w > 4096 || h > 4096 || !(fps > 0.0f)) {
+        fclose(f);
+        return nullptr;
+    }
+    auto *s = new AivfState();
+    s->f = f;
+    s->w = w;
+    s->h = h;
+    s->n = n;
+    s->buf.resize((size_t) w * h * 3);
+    info->width = w;
+    info->height = h;
+    info->fps = fps;
+    info->n_frames = (int32_t) n;
+    info->duration = (float) n / fps;
+    return s;
+}
+
+static bool aivf_start(void * /*state*/, uint32_t /*width*/, uint32_t /*height*/, float /*fps*/, bool *fps_picked) {
+    if (fps_picked != nullptr) *fps_picked = false;
+    return true;
+}
+
+static bool aivf_read_frame(void *state, unsigned char *rgb, uint32_t width, uint32_t height) {
+    auto *s = static_cast<AivfState *>(state);
+    if (s->idx >= s->n) return false;
+    s->idx++;
+    const size_t bytes = (size_t) s->w * s->h * 3;
+    if (rgb == nullptr) {
+        return fseek(s->f, (long) bytes, SEEK_CUR) == 0;
+    }
+    if (fread(s->buf.data(), 1, bytes, s->f) != bytes) return false;
+    if (width == s->w && height == s->h) {
+        memcpy(rgb, s->buf.data(), bytes);
+        return true;
+    }
+    for (uint32_t y = 0; y < height; y++) {
+        const uint32_t sy = (uint32_t) ((uint64_t) y * s->h / height);
+        for (uint32_t x = 0; x < width; x++) {
+            const uint32_t sx = (uint32_t) ((uint64_t) x * s->w / width);
+            const unsigned char *src = s->buf.data() + ((size_t) sy * s->w + sx) * 3;
+            unsigned char *dst = rgb + ((size_t) y * width + x) * 3;
+            dst[0] = src[0];
+            dst[1] = src[1];
+            dst[2] = src[2];
+        }
+    }
+    return true;
+}
+
+static void aivf_close(void *state) {
+    auto *s = static_cast<AivfState *>(state);
+    if (s->f != nullptr) fclose(s->f);
+    delete s;
+}
+
+static const mtmd_helper_video_decoder g_aivf_decoder = {
+    aivf_open, aivf_start, aivf_read_frame, nullptr, aivf_close, nullptr,
+};
+
+// Process a user prompt that carries one video (a frame bundle written by
+// the app). Same flow as the image version. Returns 0 on success; 1 no
+// vision adapter, 2 bundle unreadable, 3 tokenize failed, 4 does not fit the
+// remaining context, 5 evaluation failed, 6 unexpected error.
+extern "C"
+JNIEXPORT jint JNICALL
+Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPromptWithVideo(
+        JNIEnv *env,
+        jobject /*unused*/,
+        jstring juser_prompt,
+        jstring jvideo_path,
+        jint n_predict
+) {
+  try {
+    if (g_mtmd == nullptr) {
+        return 1;
+    }
+    reset_short_term_states();
+
+    const auto *user_prompt = env->GetStringUTFChars(juser_prompt, nullptr);
+    const std::string marker = mtmd_default_marker();
+    std::string content = marker + "\n" + user_prompt;
+    env->ReleaseStringUTFChars(juser_prompt, user_prompt);
+
+    const bool has_chat_template = common_chat_templates_was_explicit(g_chat_templates.get());
+    const bool add_bos = chat_msgs.empty();
+    std::string formatted;
+    if (has_chat_template) {
+        formatted = chat_add_and_format(ROLE_USER, content);
+    } else {
+        formatted = content;
+    }
+
+    const auto *video_path = env->GetStringUTFChars(jvideo_path, nullptr);
+    auto opt = mtmd_helper_init_opt_default();
+    opt.video_params.decoder = &g_aivf_decoder;
+    opt.video_params.no_soundtrack = true;
+    opt.video_params.fps_target = 2.0f;
+    auto bw = mtmd_helper_bitmap_init_from_file(g_mtmd, video_path, false, opt);
+    env->ReleaseStringUTFChars(jvideo_path, video_path);
+    if (!bw.bitmap) {
+        LOGe("%s: could not read the video frame bundle", __func__);
+        return 2;
+    }
+    auto cleanup = [&]() {
+        mtmd_bitmap_free(bw.bitmap);
+        if (bw.video_ctx != nullptr) {
+            mtmd_helper_video_free(bw.video_ctx);
+        }
+    };
+
+    std::vector<std::string> segments;
+    size_t start = 0;
+    size_t pos;
+    while ((pos = formatted.find(marker, start)) != std::string::npos) {
+        segments.push_back(formatted.substr(start, pos - start));
+        start = pos + marker.size();
+    }
+    segments.push_back(formatted.substr(start));
+    if (segments.size() != 2) {
+        LOGe("%s: media marker count mismatch (%zu segments)", __func__, segments.size());
+        cleanup();
+        return 3;
+    }
+
+    std::vector<mtmd_input_text> texts(segments.size());
+    std::vector<mtmd_input_part> parts;
+    std::vector<const mtmd_input_part *> parts_ptr;
+    for (size_t i = 0; i < segments.size(); i++) {
+        texts[i] = { segments[i].data(), segments[i].size(), /* add_special */ false, /* parse_special */ true };
+        parts.push_back({ &texts[i], nullptr });
+        if (i == 0) {
+            parts.push_back({ nullptr, bw.bitmap });
+        }
+    }
+    for (auto &p : parts) {
+        parts_ptr.push_back(&p);
+    }
+
+    mtmd_input_chunks *chunks = mtmd_input_chunks_init();
+    int32_t res = mtmd_tokenize_from_parts(g_mtmd, chunks, parts_ptr.data(), parts_ptr.size(), add_bos);
+    if (res != 0) {
+        LOGe("%s: mtmd_tokenize_from_parts failed w/ %d", __func__, res);
+        mtmd_input_chunks_free(chunks);
+        cleanup();
+        return 3;
+    }
+
+    const llama_pos n_pos = mtmd_helper_get_n_pos(chunks);
+    if (current_position + n_pos > g_n_ctx - OVERFLOW_HEADROOM) {
+        LOGw("%s: video+prompt needs %d positions, only %d left", __func__,
+             (int) n_pos, (int) (g_n_ctx - OVERFLOW_HEADROOM - current_position));
+        mtmd_input_chunks_free(chunks);
+        cleanup();
+        return 4;
+    }
+
+    llama_pos new_n_past = current_position;
+    const double prefill_t0 = now_ms();
+    res = mtmd_helper_eval_chunks(g_mtmd, g_context, chunks, current_position, 0,
+                                  BATCH_SIZE, /* logits_last */ true, &new_n_past);
+    const double prefill_ms = now_ms() - prefill_t0;
+    mtmd_input_chunks_free(chunks);
+    cleanup();
+    if (res != 0) {
+        LOGe("%s: mtmd_helper_eval_chunks failed w/ %d", __func__, res);
+        return 5;
+    }
+    if (prefill_ms > 0) {
+        g_last_prefill_tps = n_pos / (prefill_ms / 1000.0);
+    }
+
+    current_position = new_n_past;
+    stop_generation_position = current_position + n_predict;
+    return 0;
+  } catch (const std::exception &e) {
+    LOGe("%s: %s", __func__, e.what());
+    return 6;
+  }
+}
+
 static bool is_valid_utf8(const char *string) {
     if (!string) { return true; }
 
@@ -723,3 +934,4 @@ JNIEXPORT void JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeShutdown(JNIEnv *, jobject /*unused*/) {
     llama_backend_free();
 }
+
