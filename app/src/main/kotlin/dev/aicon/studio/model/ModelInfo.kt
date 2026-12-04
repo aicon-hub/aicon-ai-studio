@@ -452,6 +452,54 @@ object ModelCatalog {
         ),
         // --- Vision ---------------------------------------------------
         ModelInfo(
+            id = "liquid-fusion-vl-2b-q4km",
+            title = "Liquid Fusion VL 2B (Q4_K_M)",
+            summary = "Sees photos and short video clips (about 10 to 20 seconds) you attach in chat. " +
+                "Community merge of Liquid AI LFM3 text and vision models by Adrian Ciprian Iancu, " +
+                "new and unofficial. 1.10 GB plus a 379 MB vision adapter. Free under the LFM Open License " +
+                "(commercial use only below 10 million USD yearly revenue), source-available, not OSI open source.",
+            category = ModelCategory.VISION,
+            readiness = Readiness.READY,
+            sizeBytes = 1099628224L,
+            ramMb = 2400,
+            sha256 = "1e6ff29fd5e3748de091724ec6ff6ede22102668c10ce7cf45eefe014c44d670",
+            downloadUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF/resolve/main/Liquid-Fusion-VL-2B-Q4_K_M.gguf",
+            fileName = "Liquid-Fusion-VL-2B-Q4_K_M.gguf",
+            templateAsset = null,
+            license = "LFM Open License v1.0",
+            sourceUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF",
+            mmproj = MmprojInfo(
+                fileName = "mmproj-Liquid-Fusion-VL-2B-F16.gguf",
+                sizeBytes = 378_996_320L,
+                sha256 = "af1c740ea59f8bb935a18f6113dada82485dbc6e20b1f8839276ee9538f9eb6d",
+                downloadUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF/resolve/main/mmproj-Liquid-Fusion-VL-2B-F16.gguf",
+            ),
+        ),
+        ModelInfo(
+            id = "liquid-fusion-vl-2b-q5km",
+            title = "Liquid Fusion VL 2B (Q5_K_M)",
+            summary = "Sees photos and short video clips (about 10 to 20 seconds) you attach in chat. " +
+                "Community merge of Liquid AI LFM3 text and vision models by Adrian Ciprian Iancu, " +
+                "new and unofficial. 1.26 GB plus a 379 MB vision adapter. Free under the LFM Open License " +
+                "(commercial use only below 10 million USD yearly revenue), source-available, not OSI open source.",
+            category = ModelCategory.VISION,
+            readiness = Readiness.READY,
+            sizeBytes = 1258663616L,
+            ramMb = 2600,
+            sha256 = "e353890dd9d054a83e05eb8c7e88f3f348353eb728e980b20436a6dd429647ec",
+            downloadUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF/resolve/main/Liquid-Fusion-VL-2B-Q5_K_M.gguf",
+            fileName = "Liquid-Fusion-VL-2B-Q5_K_M.gguf",
+            templateAsset = null,
+            license = "LFM Open License v1.0",
+            sourceUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF",
+            mmproj = MmprojInfo(
+                fileName = "mmproj-Liquid-Fusion-VL-2B-F16.gguf",
+                sizeBytes = 378_996_320L,
+                sha256 = "af1c740ea59f8bb935a18f6113dada82485dbc6e20b1f8839276ee9538f9eb6d",
+                downloadUrl = "https://huggingface.co/adriandj3/Liquid-Fusion-VL-2B-GGUF/resolve/main/mmproj-Liquid-Fusion-VL-2B-F16.gguf",
+            ),
+        ),
+        ModelInfo(
             id = "smolvlm2-2.2b-q4km",
             title = "SmolVLM2 2.2B (Q4_K_M)",
             summary = "Sees a photo you attach in chat and answers questions about it. " +
@@ -1230,9 +1278,9 @@ object ModelCatalog {
         // --- Video ----------------------------------------------------
         ModelInfo(
             id = "video-placeholder",
-            title = "Video understanding",
-            summary = "Not realistic on a phone today. This entry keeps the catalog " +
-                "honest about what is not here yet.",
+            title = "Video (see the Vision tab)",
+            summary = "Video is not a separate model. Load Liquid Fusion VL 2B from the Vision tab " +
+                "and use Video in chat for clips of 10 to 20 seconds. Experimental, slow on phones.",
             category = ModelCategory.VIDEO,
             readiness = Readiness.NOT_YET,
             sizeBytes = 0L,
@@ -1251,3 +1299,4 @@ object ModelCatalog {
     fun byCategory(category: ModelCategory): List<ModelInfo> =
         models.filter { it.category == category }
 }
+
