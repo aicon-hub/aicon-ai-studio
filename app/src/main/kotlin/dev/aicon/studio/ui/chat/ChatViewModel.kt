@@ -1,6 +1,7 @@
 package dev.aicon.studio.ui.chat
 
 import android.app.Application
+import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,12 @@ import dev.aicon.studio.agent.FileGateway
 import dev.aicon.studio.chat.ChatSessionMeta
 import dev.aicon.studio.chat.ChatStore
 import dev.aicon.studio.chat.StoredMessage
+import dev.aicon.studio.chat.VideoException
+import dev.aicon.studio.chat.VideoFrames
+import dev.aicon.studio.settings.AppSettings
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import dev.aicon.studio.engine.ChatTurn
 import dev.aicon.studio.engine.EngineException
 import dev.aicon.studio.model.ModelStats
@@ -77,6 +84,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private val _pendingImage = MutableStateFlow<String?>(null)
     val pendingImage: StateFlow<String?> = _pendingImage.asStateFlow()
 
+    /** What the app is doing before the first word: reading or analysing a video. */
+    private val _status = MutableStateFlow<String?>(null)
+    val status: StateFlow<String?> = _status.asStateFlow()
+
+    private val _pendingNote = MutableStateFlow<String?>(null)
+    val pendingNote: StateFlow<String?> = _pendingNote.asStateFlow()
+
     private val _exportRequest = MutableStateFlow<ExportRequest?>(null)
     val exportRequest: StateFlow<ExportRequest?> = _exportRequest.asStateFlow()
 
@@ -105,6 +119,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _messages.value = emptyList()
         _pendingAttachment.value = null
         _pendingImage.value = null
+        _pendingNote.value = null
     }
 
     fun openSession(id: String) {
@@ -145,8 +160,38 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _pendingImage.value = path
     }
 
+    /** Read a picked video into a few small frames, then stage it like a photo. */
+    fun attachVideo(uri: Uri) {
+        if (!EngineHolder.hasVision()) {
+            _error.value = "This model cannot see video. Load a vision model from the Models screen."
+            return
+        }
+        viewModelScope.launch {
+            _error.value = null
+            _status.value = "Reading video..."
+            try {
+                val app = getApplication<Application>()
+                val clip = withContext(Dispatchers.Default) {
+                    val dir = File(app.filesDir, "chat-images").apply { mkdirs() }
+                    VideoFrames.extract(app, uri, dir, AppSettings.perfContextSize) { done, total ->
+                        _status.value = "Reading video: frame $done of $total"
+                    }
+                }
+                _pendingImage.value = clip.file.absolutePath
+                _pendingNote.value = clip.note()
+            } catch (e: VideoException) {
+                _error.value = e.message
+            } catch (e: Exception) {
+                _error.value = "Could not read this video: " + (e.message ?: e.javaClass.simpleName)
+            } finally {
+                _status.value = null
+            }
+        }
+    }
+
     fun clearPendingImage() {
         _pendingImage.value = null
+        _pendingNote.value = null
     }
 
     fun setAgentMode(on: Boolean) {
@@ -180,6 +225,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _pendingAttachment.value = null
         val image = _pendingImage.value
         _pendingImage.value = null
+        _pendingNote.value = null
         if (image != null) {
             if (_agentMode.value) {
                 _error.value = "Agent mode cannot use images yet. Turn Agent off to send a photo."
@@ -203,7 +249,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 nextId++,
                 fromUser = true,
                 text = prompt,
-                attachmentName = attachment?.name ?: imagePath?.substringAfterLast('/'),
+                attachmentName = attachment?.name ?: imagePath?.let {
+                    if (VideoFrames.isVideoBundle(it)) "Video clip" else it.substringAfterLast('/')
+                },
                 imagePath = imagePath,
             )
         }
@@ -225,6 +273,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             _busy.value = true
             _error.value = null
             _liveSpeed.value = null
+            if (VideoFrames.isVideoBundle(imagePath)) {
+                _status.value = "Analysing video. This can take a minute or two on a phone."
+            }
             var words = 0
             val startedAt = SystemClock.elapsedRealtime()
             val history = _messages.value
@@ -235,6 +286,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 engine
                     .generate(enginePrompt(prompt, attachment), history, imagePath)
                     .collect { token ->
+                        _status.value = null
                         words += token.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
                         _messages.update { list ->
                             list.map { if (it.id == replyId) it.copy(text = it.text + token) else it }
@@ -275,6 +327,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 _busy.value = false
                 _liveSpeed.value = null
+                _status.value = null
             }
         }
     }
@@ -355,3 +408,4 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         refreshSessions()
     }
 }
+
