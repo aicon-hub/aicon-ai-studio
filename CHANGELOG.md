@@ -2,10 +2,12 @@
 
 ## [Unreleased]
 
-## [0.3.5] - 2026-12-02
+## [0.3.6] - 2026-12-04
 
 ### Added
-- Free hex colour entry for Accent, Background, Surface and a new Text colour in the colour theme customizer. Invalid input is flagged, and Reset to palette clears every tweak.
+- Liquid Fusion VL 2B (Q4_K_M and Q5_K_M) in the Vision tab. License is the LFM Open License v1.0: free below 10 million USD yearly revenue, source-available, not OSI open source. It is an unofficial community merge, labelled as such.
+- Video input in chat. Pick a short clip with Video, the app reads it into a few small frames on the phone, and a vision model answers questions about it. Best on Liquid Fusion VL 2B. Clips are cut to about 20 seconds, fewer when the chat context is small.
+- Progress text while a video is read and analysed. Video read or load failures show a message.
 
 ## [0.3.3] - 2026-12-01
 
