@@ -43,16 +43,25 @@ jobs:
         env:
           KSB64: ${{ secrets.AICON_SIGNING_KEYSTORE_B64 }}
 
+      - name: Require the release key
+        run: |
+          if [ ! -s "$RUNNER_TEMP/aicon-studio.keystore" ]; then
+            echo "Signing secrets are missing; refusing to publish an unsigned or debug-signed build."
+            exit 1
+          fi
+
       - name: Build
         env:
           AICON_STORE_FILE: ${{ runner.temp }}/aicon-studio.keystore
           AICON_STORE_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
           AICON_KEY_ALIAS: ${{ secrets.AICON_SIGNING_KEY_ALIAS }}
           AICON_KEY_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug assembleRelease --no-daemon
 
-      - name: Stage APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "aicon-ai-studio-${{ github.ref_name }}-debug.apk"
+      - name: Stage APKs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "aicon-ai-studio-${{ github.ref_name }}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "aicon-ai-studio-${{ github.ref_name }}.apk"
 
       - name: Publish to GitHub Releases
         env:
@@ -60,5 +69,6 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" \
             --title "AiCoN AI Studio ${{ github.ref_name }}" \
-            --notes "Test build, signed with the AiCoN release key. Install on a phone to try on-device chat. All inference runs locally." || true
+            --notes "Install aicon-ai-studio-${{ github.ref_name }}.apk: minified release build, signed with the fixed AiCoN release key. All inference runs locally; the app goes online only for downloads you start yourself. The -debug APK is the same code built as a debug build, kept for testing." || true
+          gh release upload "${{ github.ref_name }}" "aicon-ai-studio-${{ github.ref_name }}.apk" --clobber
           gh release upload "${{ github.ref_name }}" "aicon-ai-studio-${{ github.ref_name }}-debug.apk" --clobber
