@@ -1,20 +1,33 @@
-<p align="center"><img src="brand/mark-aperture.svg" width="140" alt="AiCoN AI Studio logo"></p>
-
 # AiCoN AI Studio
 
-On-device AI studio for Android. Run AI models on your phone, chat fully offline, and run agent workflows that read and write your files. Free and open source, from AiCoN.
+On-device AI studio for Android. Download AI models to your phone and chat fully offline: text, images, short video clips, translation and more. An agent can work on your files with step-by-step approval. Free and open source under Apache-2.0, from AiCoN.
 
-## What it does
+![AiCoN AI Studio](brand/lockup-dark.png)
 
-- **Chat:** text chat with any model on the phone, streaming, personas, many sessions, export to Markdown or JSON. Chat and inference never touch the network.
-- **Models:** from the smallest model that runs on a 4 GB phone up to the biggest a flagship can hold. Get a model by importing a file, or by a user-started download inside the app. Every listed model is checked first (source, working link, license, honest hardware note).
-- **Agent:** step-by-step workflows on your files, every step shown live, with pause and veto on each step.
-- **Skills:** a section to search and download skill packs from GitHub. A downloaded skill is data, not authority: it goes through the same review and confirmation rules as any other content.
-- **Phone-wide hub (planned):** other apps can call the models and publish their own tools over Android IPC, with per-app approval, quota and an audit log.
+## Features
+
+- **Chat, fully offline:** streaming replies, personas, multiple sessions, export to Markdown or JSON. Chat and inference never touch the network.
+- **Model catalog:** 77 models across chat, vision, translation, speech, OCR and embeddings. 35 are download-ready today, each with a verified SHA-256, license, size and RAM note. The rest are marked Needs runtime or Not yet, so you always know what actually runs.
+- **Vision and video:** image understanding with SmolVLM2 and Liquid Fusion VL 2B (with its mmproj adapter), OCR and vision tools, and 10 to 20 second video clips read as frames inside the app.
+- **Check this phone:** a benchmark that measures your device and sorts the catalog into Runs well, Tight fit and Too big, with per-model RAM, speed and battery notes and live tokens per second in chat.
+- **Agent workflows:** the agent reads and writes files you explicitly pick, step by step, every step shown live, with pause and veto on each step.
+- **Skills:** search and download skill packs from GitHub. A downloaded skill is data, not authority, and passes the same review rules as any other content.
+- **Savings streak:** a local estimate of energy and water saved versus cloud AI, with streaks and levels. Fully on-device, labeled as an estimate, easy to turn off.
+- **Your look:** 10 palettes plus free hex entry, light and dark mode, density and text size.
+- **Phone-wide hub (planned):** other apps call the models and publish their own tools over Android IPC, with per-app approval, quota and an audit log.
+
+## Install
+
+1. Open [Releases](https://github.com/aicon-hub/aicon-ai-studio/releases) and download the latest APK.
+2. You need Android 8.0 or later on an arm64 phone.
+3. Android asks once to allow installs from this source; allow it and open the APK.
+4. Updates install in place over any version since v0.2.1. No uninstall needed.
+
+Every APK is built by GitHub Actions from this repo and signed with the fixed AiCoN release key. The launch release ships a minified release build; earlier tags were debug builds.
 
 ## Network use
 
-The app goes online only for downloads you start yourself: models, the inference engine, and skill packs from GitHub. Nothing else. Chat, agent runs and your files never leave the phone. There are no analytics, no ads, no crash reporters.
+The app goes online only for downloads you start yourself: models, the inference engine and skill packs from GitHub. Nothing else. Chat, agent runs and your files never leave the phone. No analytics, no ads, no crash reporters.
 
 ## File safety
 
@@ -25,7 +38,11 @@ The agent side of the app works on your files, so the rules are strict:
 - Replacing or exporting a file always shows a preview and asks first. A revised copy leaves the original intact.
 - No real user data in the repo, tests, screenshots or public builds.
 
-### Rough model tiers (guide, not the full catalog)
+## Screenshots
+
+Device screenshots land here with the launch release on 23 December 2026.
+
+## Rough model tiers
 
 | Phone RAM | Example models (4-bit) |
 | --- | --- |
@@ -36,7 +53,7 @@ The agent side of the app works on your files, so the rules are strict:
 
 ## Status
 
-Early design, Phase 0 (repo, docs, CI). Stack: Kotlin, Jetpack Compose, Room, and on-device inference through llama.cpp (GGUF) and LiteRT-LM, following the owner's Master Prompt. Android first, iOS later. Test builds will ship as APKs on GitHub Releases.
+Public test builds ship on GitHub Releases. The launch release lands 23 December 2026. Stack: Kotlin, Jetpack Compose, on-device inference through llama.cpp (GGUF); speech runtimes (whisper.cpp, sherpa-onnx) are catalogued as Needs runtime. Android first, iOS later.
 
 ## License
 
