@@ -47,13 +47,21 @@ jobs:
         env:
           KSB64: ${{ secrets.AICON_SIGNING_KEYSTORE_B64 }}
 
-      - name: Build
+      - name: Build debug
         env:
           AICON_STORE_FILE: ${{ runner.temp }}/aicon-studio.keystore
           AICON_STORE_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
           AICON_KEY_ALIAS: ${{ secrets.AICON_SIGNING_KEY_ALIAS }}
           AICON_KEY_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
         run: gradle assembleDebug --no-daemon
+
+      - name: Build release (minified)
+        env:
+          AICON_STORE_FILE: ${{ runner.temp }}/aicon-studio.keystore
+          AICON_STORE_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
+          AICON_KEY_ALIAS: ${{ secrets.AICON_SIGNING_KEY_ALIAS }}
+          AICON_KEY_PASSWORD: ${{ secrets.AICON_SIGNING_STORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
 
       - name: Lint
         run: gradle lintDebug --no-daemon
@@ -67,4 +75,12 @@ jobs:
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+      - name: Upload release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 7
