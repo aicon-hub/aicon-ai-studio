@@ -2,6 +2,7 @@ package dev.aicon.studio
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
@@ -87,6 +88,12 @@ private fun AppRoot() {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
+
+    // System back returns to the chat from any other screen instead of
+    // closing the app.
+    BackHandler(enabled = screen != AppScreen.CHAT) {
+        screenName = AppScreen.CHAT.name
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
