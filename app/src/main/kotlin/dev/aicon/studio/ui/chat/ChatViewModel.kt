@@ -115,11 +115,24 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun newChat() {
+        _error.value = null
         _currentSession.value = store.newSessionMeta()
         _messages.value = emptyList()
         _pendingAttachment.value = null
         _pendingImage.value = null
         _pendingNote.value = null
+        resetEngineConversation()
+    }
+
+    /**
+     * Drop the conversation the engine is holding. Starting or switching a
+     * chat has to do this: the history lives in the native context, not in
+     * this view model, so without it the next answer comes from the chat the
+     * user just left.
+     */
+    private fun resetEngineConversation() {
+        if (_busy.value || !EngineHolder.isLoaded()) return
+        runCatching { EngineHolder.engine(getApplication()).resetConversation() }
     }
 
     fun openSession(id: String) {
@@ -128,6 +141,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _messages.value = store.load(id).map {
             ChatMessage(nextId++, fromUser = it.fromUser, text = it.text, attachmentName = it.attachment)
         }
+        resetEngineConversation()
     }
 
     fun deleteSession(id: String) {
@@ -283,8 +297,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 .map { ChatTurn(if (it.fromUser) Role.USER else Role.ASSISTANT, it.text) }
             try {
                 val engine = EngineHolder.engine(getApplication())
+                val fullPrompt = enginePrompt(prompt, attachment)
+                // The engine trims an oversized message in the middle to fit
+                // the context. Say so before the reply starts, so a trimmed
+                // answer is never a mystery.
+                if (fullPrompt.length / 4 > AppSettings.perfContextSize - 900) {
+                    _status.value = "Long message: the middle is trimmed to fit the context."
+                }
                 engine
-                    .generate(enginePrompt(prompt, attachment), history, imagePath)
+                    .generate(fullPrompt, history, imagePath)
                     .collect { token ->
                         _status.value = null
                         words += token.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
@@ -320,7 +341,6 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         )
                     }
                 Savings.record(getApplication(), stats.generatedTokens)
-                persist()
             } catch (e: EngineException) {
                 _error.value = e.message
                 _messages.update { list -> list.filterNot { it.id == replyId } }
@@ -328,6 +348,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 _busy.value = false
                 _liveSpeed.value = null
                 _status.value = null
+                // Save even when the reply failed: an error must not take the
+                // message the user typed with it.
+                persist()
             }
         }
     }
