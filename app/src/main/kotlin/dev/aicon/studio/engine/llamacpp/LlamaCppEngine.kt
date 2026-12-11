@@ -68,6 +68,7 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
     private external fun nativeGetPerfStats(): DoubleArray
     private external fun nativeRunBenchmark(): DoubleArray
     private external fun nativeUnload()
+    private external fun nativeResetConversation(systemPrompt: String): Int
     private external fun nativeShutdown()
 
     override fun setChatTemplate(template: String?) {
@@ -86,6 +87,16 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
 
     override fun hasVision(): Boolean = loaded && nativeHasVision()
 
+    /**
+     * Start a fresh conversation on the loaded model. The running
+     * conversation lives in the engine's own context, so a new chat has to
+     * clear it; otherwise the model keeps answering from the previous one.
+     */
+    fun resetConversation() {
+        if (!loaded) return
+        nativeResetConversation(DEFAULT_SYSTEM_PROMPT)
+    }
+
     override suspend fun load(modelPath: String) {
         val f = File(modelPath)
         if (!f.exists() || !f.isFile) {
@@ -95,7 +106,15 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
             throw EngineException("Model file is empty: $modelPath")
         }
         guardAvailableMemory(f.length())
-        if (!loaded) {
+        // One model at a time: the previous model, its context and the
+        // sampler hold most of the app's memory, so loading a second model on
+        // top of them is what runs a phone out of RAM.
+        val hadModel = loaded
+        if (hadModel) {
+            nativeUnload()
+            loaded = false
+        }
+        if (!hadModel) {
             nativeInit(appContext.applicationInfo.nativeLibraryDir)
         }
         if (nativeLoadModel(modelPath) != 0) {
