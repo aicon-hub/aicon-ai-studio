@@ -57,7 +57,15 @@ class ChatStore(context: Context) {
             .put("title", meta.title)
             .put("updatedAt", meta.updatedAt)
         root.put("messages", arr)
-        File(dir, "${meta.id}.json").writeText(root.toString())
+        // Write to a temp file and rename: a kill mid-write must not leave a
+        // half-written chat that then silently vanishes from the list.
+        val target = File(dir, "${meta.id}.json")
+        val temp = File(dir, "${meta.id}.json.tmp")
+        temp.writeText(root.toString())
+        if (!temp.renameTo(target)) {
+            target.delete()
+            temp.renameTo(target)
+        }
     }
 
     fun delete(id: String) {
