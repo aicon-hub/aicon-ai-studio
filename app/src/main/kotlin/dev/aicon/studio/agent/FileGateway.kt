@@ -39,7 +39,14 @@ class FileGateway(context: Context) {
                     if (n < 0) break
                     off += n
                 }
-                String(buf, 0, off)
+                val text = String(buf, 0, off)
+                // Tell the model when it is only seeing the start of a file, so
+                // it never writes the file back from a partial read.
+                if (off == buf.size && reader.read() >= 0) {
+                    text + "\n[read stopped at " + maxChars + " characters; the file is longer]"
+                } else {
+                    text
+                }
             }
         }.getOrNull()
     }
