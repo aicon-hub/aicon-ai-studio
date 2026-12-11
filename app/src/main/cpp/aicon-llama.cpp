@@ -113,10 +113,36 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeInit(JNIEnv *env, job
     LOGi("Backend initiated; log handler set.");
 }
 
+// Free everything a loaded model holds. A phone has room for one model, so a
+// second load has to release the first instead of stacking them in RAM.
+// Safe to call when nothing is loaded.
+static void release_runtime() {
+    if (g_sampler != nullptr) {
+        common_sampler_free(g_sampler);
+        g_sampler = nullptr;
+    }
+    g_chat_templates.reset();
+    g_batch = common_batch();
+    if (g_mtmd != nullptr) {
+        mtmd_free(g_mtmd);
+        g_mtmd = nullptr;
+    }
+    if (g_context != nullptr) {
+        llama_free(g_context);
+        g_context = nullptr;
+    }
+    if (g_model != nullptr) {
+        llama_model_free(g_model);
+        g_model = nullptr;
+    }
+    g_chat_template_override.clear();
+    g_template_fell_back = false;
+}
+
 extern "C"
 JNIEXPORT jint JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeLoadModel(JNIEnv *env, jobject, jstring jmodel_path) {
-    g_template_fell_back = false;
+    release_runtime();
     llama_model_params model_params = llama_model_default_params();
 
     const auto *model_path = env->GetStringUTFChars(jmodel_path, 0);
@@ -166,6 +192,9 @@ JNIEXPORT jint JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativePrepare(JNIEnv * /*env*/, jobject /*unused*/) {
     auto *context = init_context(g_model);
     if (!context) { return 1; }
+    if (g_context != nullptr) {
+        llama_free(g_context);
+    }
     g_context = context;
     g_batch = common_batch(context);
     try {
@@ -356,6 +385,24 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessSystemPrompt(
   }
 }
 
+// Start a fresh conversation on the loaded model: drop the KV cache and the
+// chat history, then seed the system prompt again so the new chat opens the
+// way a freshly loaded model does. Without this the engine keeps answering
+// from the previous chat, because the conversation lives in its own context.
+// Returns 0 on success, 1 when no model is loaded.
+extern "C"
+JNIEXPORT jint JNICALL
+Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeResetConversation(
+        JNIEnv *env, jobject thiz, jstring jsystem_prompt) {
+    if (g_model == nullptr || g_context == nullptr) {
+        return 1;
+    }
+    reset_long_term_states();
+    reset_short_term_states();
+    return Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessSystemPrompt(
+            env, thiz, jsystem_prompt);
+}
+
 extern "C"
 JNIEXPORT jint JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPrompt(
@@ -378,12 +425,22 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPrompt(
 
     auto user_tokens = common_tokenize(g_context, formatted_user_prompt, has_chat_template, has_chat_template);
 
-    const int user_prompt_size = (int) user_tokens.size();
+    int user_prompt_size = (int) user_tokens.size();
     const int max_batch_size = g_n_ctx - OVERFLOW_HEADROOM;
     if (user_prompt_size > max_batch_size) {
+        // Keep the start (chat framing and the picked file) and the end (the
+        // question itself). Dropping the tail threw away the question and
+        // kept the file, so the model answered nothing.
         const int skipped_tokens = user_prompt_size - max_batch_size;
-        user_tokens.resize(max_batch_size);
-        LOGw("%s: user prompt too long, skipped %d tokens", __func__, skipped_tokens);
+        const int keep_head = max_batch_size / 4;
+        const int keep_tail = max_batch_size - keep_head;
+        std::vector<llama_token> trimmed;
+        trimmed.reserve((size_t) max_batch_size);
+        trimmed.insert(trimmed.end(), user_tokens.begin(), user_tokens.begin() + keep_head);
+        trimmed.insert(trimmed.end(), user_tokens.end() - keep_tail, user_tokens.end());
+        user_tokens.swap(trimmed);
+        user_prompt_size = (int) user_tokens.size();
+        LOGw("%s: user prompt too long, dropped %d tokens from the middle", __func__, skipped_tokens);
     }
 
     const double prefill_t0 = now_ms();
@@ -397,7 +454,7 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPrompt(
     }
 
     current_position += user_prompt_size;
-    stop_generation_position = current_position + user_prompt_size + n_predict;
+    stop_generation_position = current_position + n_predict;
     return 0;
   } catch (const std::exception &e) {
     LOGe("%s: %s", __func__, e.what());
@@ -915,18 +972,7 @@ JNIEXPORT void JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeUnload(JNIEnv * /*unused*/, jobject /*unused*/) {
     reset_long_term_states();
     reset_short_term_states();
-
-    common_sampler_free(g_sampler);
-    g_chat_templates.reset();
-    g_batch = common_batch();
-    if (g_mtmd != nullptr) {
-        mtmd_free(g_mtmd);
-        g_mtmd = nullptr;
-    }
-    llama_free(g_context);
-    llama_model_free(g_model);
-    g_chat_template_override.clear();
-    g_template_fell_back = false;
+    release_runtime();
 }
 
 extern "C"
