@@ -113,6 +113,12 @@ object ModelManager {
                 readTimeout = 30_000
                 instanceFollowRedirects = true
             }
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                setState(id, DownloadState(Status.FAILED, baseDone, grandTotal,
+                    "The server answered HTTP " + code + ". Tap Download to try again."))
+                throw Canceled()
+            }
             connection.inputStream.use { input ->
                 FileOutputStream(part).use { output ->
                     val buffer = ByteArray(256 * 1024)
