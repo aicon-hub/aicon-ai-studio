@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The product name stays in Latin script; it is a brand name. -->
+    <string name="app_name">AiCoN AI Studio</string>
+
+    <string name="buddy_state_idle">വിശ്രമത്തിൽ</string>
+    <string name="buddy_state_listening">കേൾക്കുന്നു</string>
+    <string name="buddy_state_thinking">ചിന്തിക്കുന്നു</string>
+    <string name="buddy_state_writing">എഴുതുന്നു</string>
+    <string name="buddy_state_done">പൂർത്തിയായി</string>
+    <string name="buddy_state_error">എന്തോ കുഴപ്പം</string>
+    <string name="buddy_state_offline">മോഡൽ ലോഡ് ചെയ്തിട്ടില്ല</string>
+
+    <string name="buddy_preview_title">ബഡ്ഡി പ്രിവ്യൂ</string>
+    <string name="buddy_preview_states">അവസ്ഥകൾ</string>
+    <string name="buddy_preview_waits">കാത്തിരിപ്പ്</string>
+    <string name="buddy_preview_tint">നിറം</string>
+    <string name="buddy_preview_tint_iris">ഐറിസ്</string>
+    <string name="buddy_preview_tint_orange">ഓറഞ്ച്</string>
+    <string name="buddy_preview_calm">ശാന്തമായ ചലനം</string>
+    <string name="buddy_preview_demo">ഡെമോ</string>
+    <string name="buddy_preview_note">ശാന്തമായ ചലനം ഓൺ ആക്കുമ്പോൾ എല്ലാ അവസ്ഥകളും നിശ്ചലമാകും, ഫോണിലെ ആനിമേഷൻ ഓഫ് ചെയ്യുമ്പോൾ എന്നതുപോലെ.</string>
+
+    <string name="wait_loading_model">മോഡൽ ലോഡ് ചെയ്യുന്നു</string>
+    <string name="wait_reading_prompt">നിങ്ങളുടെ സന്ദേശം വായിക്കുന്നു</string>
+    <string name="wait_writing_reply">മറുപടി എഴുതുന്നു</string>
+    <string name="wait_done">പൂർത്തിയായി</string>
+    <string name="wait_stopped">നിർത്തി</string>
+    <string name="wait_failed">പൂർത്തിയാക്കാനായില്ല</string>
+    <string name="wait_stop">നിർത്തുക</string>
+    <string name="wait_tokens">%1$d ടോക്കണുകൾ</string>
+</resources>
