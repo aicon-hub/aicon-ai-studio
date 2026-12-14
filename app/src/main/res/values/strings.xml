@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AiCoN AI Studio</string>
+
+    <!-- Buddy states. One label per state, shown beside the avatar. -->
+    <string name="buddy_state_idle">Idle</string>
+    <string name="buddy_state_listening">Listening</string>
+    <string name="buddy_state_thinking">Thinking</string>
+    <string name="buddy_state_writing">Writing</string>
+    <string name="buddy_state_done">Done</string>
+    <string name="buddy_state_error">Something went wrong</string>
+    <string name="buddy_state_offline">No model loaded</string>
+
+    <!-- Buddy preview screen -->
+    <string name="buddy_preview_title">Buddy preview</string>
+    <string name="buddy_preview_states">States</string>
+    <string name="buddy_preview_waits">Waiting</string>
+    <string name="buddy_preview_tint">Colour</string>
+    <string name="buddy_preview_tint_iris">Iris</string>
+    <string name="buddy_preview_tint_orange">Orange</string>
+    <string name="buddy_preview_calm">Calm motion</string>
+    <string name="buddy_preview_demo">Demo tick</string>
+    <string name="buddy_preview_note">Calm motion holds every state still, the same way the phone\'s Remove animations setting does.</string>
+
+    <!-- Waiting system -->
+    <string name="wait_loading_model">Loading model</string>
+    <string name="wait_reading_prompt">Reading your message</string>
+    <string name="wait_writing_reply">Writing a reply</string>
+    <string name="wait_done">Done</string>
+    <string name="wait_stopped">Stopped</string>
+    <string name="wait_failed">Could not finish</string>
+    <string name="wait_stop">Stop</string>
+    <string name="wait_tokens">%1$d tokens</string>
 </resources>
