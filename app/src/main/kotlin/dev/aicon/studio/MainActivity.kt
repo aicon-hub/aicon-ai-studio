@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import dev.aicon.studio.ui.theme.BrandIris
 import androidx.compose.ui.text.withStyle
@@ -55,10 +56,11 @@ import dev.aicon.studio.ui.chat.ChatViewModel
 import dev.aicon.studio.ui.files.FilesScreen
 import dev.aicon.studio.ui.models.ModelsScreen
 import dev.aicon.studio.ui.settings.SettingsScreen
+import dev.aicon.studio.ui.studio.BuddyGalleryScreen
 import dev.aicon.studio.ui.theme.AiCoNStudioTheme
 import kotlinx.coroutines.launch
 
-private enum class AppScreen { CHAT, MODELS, FILES, SETTINGS }
+private enum class AppScreen { CHAT, MODELS, FILES, SETTINGS, BUDDY }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -113,6 +115,10 @@ private fun AppRoot() {
                         screenName = AppScreen.SETTINGS.name
                         closeDrawer()
                     },
+                    onOpenBuddy = {
+                        screenName = AppScreen.BUDDY.name
+                        closeDrawer()
+                    },
                     onClose = closeDrawer,
                 )
             }
@@ -127,6 +133,7 @@ private fun AppRoot() {
             AppScreen.MODELS -> ModelsScreen(onBack = { screenName = AppScreen.CHAT.name })
             AppScreen.FILES -> FilesScreen(onBack = { screenName = AppScreen.CHAT.name })
             AppScreen.SETTINGS -> SettingsScreen(onBack = { screenName = AppScreen.CHAT.name })
+            AppScreen.BUDDY -> BuddyGalleryScreen(onBack = { screenName = AppScreen.CHAT.name })
         }
     }
 }
@@ -137,6 +144,7 @@ private fun DrawerContent(
     onOpenModels: () -> Unit,
     onOpenFiles: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenBuddy: () -> Unit,
     onClose: () -> Unit,
 ) {
     val sessions by chatVm.sessions.collectAsStateWithLifecycle()
@@ -212,6 +220,12 @@ private fun DrawerContent(
         label = { Text("Files") },
         selected = false,
         onClick = onOpenFiles,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+    )
+    NavigationDrawerItem(
+        label = { Text(stringResource(R.string.buddy_preview_title)) },
+        selected = false,
+        onClick = onOpenBuddy,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
     )
     NavigationDrawerItem(
