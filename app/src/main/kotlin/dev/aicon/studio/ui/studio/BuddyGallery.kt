@@ -170,9 +170,9 @@ fun BuddyGalleryScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             WaitStrip(
                 snapshot = WaitSnapshot(
-                    stage = WaitStage.LoadingModel,
+                    stage = WaitStage.Downloading,
                     progress = 0.42f,
-                    detail = "Downloading, 2.1 of 5.0 GB",
+                    detail = "2.1 of 5.0 GB",
                 ),
                 tint = tint,
                 modifier = Modifier.padding(vertical = 8.dp),
