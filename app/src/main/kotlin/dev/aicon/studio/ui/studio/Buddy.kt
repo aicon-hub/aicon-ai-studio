@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -196,10 +197,28 @@ fun BuddyAvatar(
         val c = Offset(size.width / 2f, size.height / 2f)
         val stroke = (r * 0.15f).coerceAtLeast(2f)
 
-        // A wide, very soft halo. Kept at low alpha so it reads as light on
-        // the surface rather than a glow blob.
-        if (state != BuddyState.Offline) {
-            drawCircle(color = base.copy(alpha = 0.07f + coreAlpha * 0.06f), radius = r * 1.3f, center = c)
+        // Light coming off the core, only in the states that are working.
+        // A halo circle would be clipped by the drawing bounds and read as a
+        // pale square, so this is a gradient that fades out inside the canvas,
+        // and it stays faint: the blades carry the shape, not the glow.
+        val glowAlpha = when (state) {
+            BuddyState.Writing -> 0.10f + kick.value * 0.10f
+            BuddyState.Done -> 0.13f
+            BuddyState.Listening -> 0.09f
+            BuddyState.Error -> 0.05f
+            else -> 0f
+        }
+        if (glowAlpha > 0f) {
+            val glow = r * 0.72f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(base.copy(alpha = glowAlpha), Color.Transparent),
+                    center = c,
+                    radius = glow,
+                ),
+                radius = glow,
+                center = c,
+            )
         }
 
         // Six blades, the aperture of the mark.
@@ -226,7 +245,7 @@ fun BuddyAvatar(
                 val p = (ring + k * 0.5f) % 1f
                 drawCircle(
                     color = base.copy(alpha = 0.18f * (1f - p)),
-                    radius = r * (0.92f + p * 0.55f),
+                    radius = r * (0.9f + p * 0.09f),
                     center = c,
                     style = Stroke(width = 1.5f),
                 )
