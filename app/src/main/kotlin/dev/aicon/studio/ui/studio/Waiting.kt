@@ -22,11 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.aicon.studio.R
@@ -35,12 +35,16 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * Where a wait actually is. Each stage is reported by the engine, never
- * guessed by the UI: the model load, the prompt read and the token stream are
- * three different waits and they look different on purpose.
+ * Where a wait actually is. Each stage is reported by the engine or the
+ * downloader, never guessed by the UI: a download, a model load, a prompt
+ * read and a token stream are four different waits and they look different
+ * on purpose.
  */
 enum class WaitStage {
-    /** A model file is being loaded into memory. */
+    /** Bytes are arriving from the network. A real total exists. */
+    Downloading,
+
+    /** A downloaded model file is being loaded into memory. */
     LoadingModel,
 
     /** The prompt is being read in. Prefill, no tokens yet. */
@@ -75,6 +79,7 @@ data class WaitSnapshot(
 )
 
 private fun WaitStage.buddy(): BuddyState = when (this) {
+    WaitStage.Downloading -> BuddyState.Thinking
     WaitStage.LoadingModel -> BuddyState.Thinking
     WaitStage.ReadingPrompt -> BuddyState.Thinking
     WaitStage.WritingReply -> BuddyState.Writing
@@ -86,6 +91,7 @@ private fun WaitStage.buddy(): BuddyState = when (this) {
 @Composable
 private fun WaitStage.label(): String = stringResource(
     when (this) {
+        WaitStage.Downloading -> R.string.wait_downloading
         WaitStage.LoadingModel -> R.string.wait_loading_model
         WaitStage.ReadingPrompt -> R.string.wait_reading_prompt
         WaitStage.WritingReply -> R.string.wait_writing_reply
@@ -96,12 +102,76 @@ private fun WaitStage.label(): String = stringResource(
 )
 
 /**
+ * The geometry of the activity line, kept as plain functions so it can be
+ * tested without a device. Every value it returns is inside the width it was
+ * given: a bar that draws past the card is a defect, not a drawing style.
+ */
+internal object WaitGeometry {
+
+    /** One bar of the writing rhythm. */
+    data class Bar(val left: Float, val right: Float, val height: Float)
+
+    /** Bar width as a share of the step between bars. */
+    private const val BAR_SHARE = 0.55f
+
+    /**
+     * The writing bars. [speed] is the measured decode speed, [pulse] the
+     * count of tokens that have arrived, so the rhythm follows real output.
+     */
+    fun bars(
+        width: Float,
+        height: Float,
+        speed: Double,
+        pulse: Int,
+        reduced: Boolean,
+        count: Int = 24,
+    ): List<Bar> {
+        if (width <= 0f || height <= 0f || count <= 0) return emptyList()
+        val step = width / count
+        val barWidth = (step * BAR_SHARE).coerceAtLeast(1.5f).coerceAtMost(width)
+        val half = barWidth / 2f
+        val amp = (speed / 24.0).coerceIn(0.25, 1.0).toFloat()
+        return (0 until count).map { i ->
+            val phase = pulse * 0.6f + i * 0.55f
+            val v = if (reduced) {
+                0.5f
+            } else {
+                0.25f + 0.75f * abs(sin(phase.toDouble())).toFloat() * amp
+            }
+            val center = step * i + step / 2f
+            Bar(
+                left = (center - half).coerceIn(0f, width),
+                right = (center + half).coerceIn(0f, width),
+                height = (height * v).coerceAtLeast(1.5f).coerceAtMost(height),
+            )
+        }
+    }
+
+    /**
+     * The travelling segment for a wait with no measurable total. It moves
+     * across the line and never leaves it.
+     */
+    fun sweep(width: Float, segment: Float, phase: Float): Pair<Float, Float> {
+        if (width <= 0f) return 0f to 0f
+        val seg = segment.coerceIn(0f, width)
+        val x = phase.coerceIn(0f, 1f) * (width - seg)
+        return x to (x + seg)
+    }
+
+    /** The measured share of a download, clamped to the line. */
+    fun filled(width: Float, progress: Float): Float {
+        if (width <= 0f) return 0f
+        return (width * progress.coerceIn(0f, 1f)).coerceIn(0f, width)
+    }
+}
+
+/**
  * The app's one waiting surface.
  *
  * It shows the buddy in the matching state, the honest stage name, the real
  * numbers when there are any, and a stop control whenever stopping is
- * possible. The activity line is indeterminate on purpose for the two stages
- * where no percentage exists, and becomes a real bar the moment [WaitSnapshot.progress]
+ * possible. The line is a sweep for the stages where no percentage exists,
+ * bars for the token stream, and a real bar only when [WaitSnapshot.progress]
  * carries a measured total.
  */
 @Composable
@@ -138,7 +208,7 @@ fun WaitStrip(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BuddyAvatar(
                 state = snapshot.stage.buddy(),
-                diameter = 30.dp,
+                diameter = 32.dp,
                 pulse = snapshot.tokens,
                 tint = tint,
             )
@@ -170,12 +240,13 @@ fun WaitStrip(
             reduced = reduced,
             tint = tint,
         )
+        // The line needs the same breathing room under it as above it,
+        // otherwise a finished bar sits on the card edge and reads as a border.
+        Spacer(Modifier.height(8.dp))
     }
 }
 
-/**
- * The honest activity line. Determinate only when a real total exists.
- */
+/** The honest activity line. Determinate only when a real total exists. */
 @Composable
 private fun ActivityLine(
     stage: WaitStage,
@@ -192,7 +263,7 @@ private fun ActivityLine(
         else -> tint
     }
     val motion = rememberInfiniteTransition(label = "wait")
-    val sweep by motion.animateFloat(
+    val phase by motion.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -205,67 +276,51 @@ private fun ActivityLine(
     Canvas(modifier = Modifier.fillMaxWidth().height(4.dp)) {
         val h = size.height
         val w = size.width
-        drawRoundRect(color = track, cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f))
+        drawRoundRect(color = track, cornerRadius = CornerRadius(h / 2f))
 
         val measured = progress
         when {
-            // A real total is known: show the real share.
-            measured != null -> {
-                val clamped = measured.coerceIn(0f, 1f)
-                drawRoundRect(
-                    color = ink,
-                    size = Size(w * clamped, h),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
-                )
-            }
+            measured != null -> drawRoundRect(
+                color = ink,
+                size = Size(WaitGeometry.filled(w, measured), h),
+                cornerRadius = CornerRadius(h / 2f),
+            )
 
-            // Writing: bars that move with the real token stream. The height
-            // follows measured speed, the phase follows each arriving token.
             stage == WaitStage.WritingReply -> {
-                val bars = 24
-                val amp = (speed / 24.0).coerceIn(0.25, 1.0)
-                val step = w / bars
-                for (i in 0 until bars) {
-                    val phase = (pulse * 0.6f + i * 0.55f)
-                    val v = if (reduced) 0.5f else (0.25f + 0.75f * abs(sin(phase.toDouble())).toFloat() * amp.toFloat())
-                    val barH = (h * v).coerceAtLeast(1.5f)
+                for (bar in WaitGeometry.bars(w, h, speed, pulse, reduced)) {
                     drawLine(
-                        color = ink.copy(alpha = 0.45f + 0.55f * v),
-                        start = Offset(step * i + step / 2f, h - barH),
-                        end = Offset(step * i + step / 2f, h),
-                        strokeWidth = (step * 0.55f).coerceAtLeast(1.5f),
+                        color = ink.copy(alpha = 0.45f + 0.55f * (bar.height / h).coerceIn(0f, 1f)),
+                        start = Offset(bar.left, h - bar.height),
+                        end = Offset(bar.right, h - bar.height),
+                        strokeWidth = (bar.right - bar.left).coerceAtLeast(1.5f),
                         cap = StrokeCap.Round,
                     )
                 }
             }
 
-            // No total exists: one honest sweep. Not a percentage.
-            stage == WaitStage.LoadingModel || stage == WaitStage.ReadingPrompt -> {
-                val segW = w * 0.3f
-                val x = if (reduced) 0f else (w + segW) * sweep - segW
+            stage == WaitStage.Downloading ||
+                stage == WaitStage.LoadingModel ||
+                stage == WaitStage.ReadingPrompt -> {
+                val (from, to) = WaitGeometry.sweep(w, w * 0.3f, if (reduced) 0f else phase)
                 drawRoundRect(
                     color = ink,
-                    topLeft = Offset(x, 0f),
-                    size = Size(segW, h),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
+                    topLeft = Offset(from, 0f),
+                    size = Size((to - from).coerceAtLeast(0f), h),
+                    cornerRadius = CornerRadius(h / 2f),
                 )
             }
 
-            stage == WaitStage.Done -> {
-                drawRoundRect(
-                    color = ink,
-                    size = Size(w, h),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
-                )
-            }
+            stage == WaitStage.Done -> drawRoundRect(
+                color = ink,
+                size = Size(w, h),
+                cornerRadius = CornerRadius(h / 2f),
+            )
 
-            else -> {
-                drawRoundRect(
-                    color = ink.copy(alpha = 0.5f),
-                    size = Size(w * 0.25f, h),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2f),
-                )
-            }
+            else -> drawRoundRect(
+                color = ink.copy(alpha = 0.5f),
+                size = Size(w * 0.25f, h),
+                cornerRadius = CornerRadius(h / 2f),
+            )
         }
     }
 }
