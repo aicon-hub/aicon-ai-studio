@@ -7,7 +7,7 @@ On-device AI studio for Android. Download AI models to your phone and chat fully
 ## Features
 
 - **Chat, fully offline:** streaming replies, personas, multiple sessions, export to Markdown or JSON. Chat and inference never touch the network.
-- **Model catalog:** 77 models across chat, vision, translation, speech, OCR and embeddings. 35 are download-ready today, each with a verified SHA-256, license, size and RAM note. The rest are marked Needs runtime or Not yet, so you always know what actually runs.
+- **Model catalog:** 78 models across chat, vision, translation, speech, OCR and embeddings. 36 are download-ready today, each with a verified SHA-256, license, size and RAM note. The rest are marked Needs runtime or Not yet, so you always know what actually runs.
 - **Vision and video:** image understanding with SmolVLM2 and Liquid Fusion VL 2B (with its mmproj adapter), OCR and vision tools, and 10 to 20 second video clips read as frames inside the app.
 - **Check this phone:** a benchmark that measures your device and sorts the catalog into Runs well, Tight fit and Too big, with per-model RAM, speed and battery notes and live tokens per second in chat.
 - **Agent workflows:** the agent reads and writes files you explicitly pick, step by step, every step shown live, with pause and veto on each step.
