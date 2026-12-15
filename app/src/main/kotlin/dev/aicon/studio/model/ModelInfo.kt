@@ -471,6 +471,26 @@ object ModelCatalog {
             license = "Apache-2.0 (abliterated derivative)",
             sourceUrl = "https://huggingface.co/mradermacher/Qwen3.5-9B-ultra-uncensored-heretic-v2-GGUF",
         ),
+        // The small uncensored model: same family and same caveat as the 9B,
+        // at a size that actually fits a 6 GB phone with room left for context.
+        ModelInfo(
+            id = "qwen35-4b-abliterated-q3km",
+            title = "Qwen3.5 4B uncensored (Q3_K_M)",
+            summary = "Uncensored build: the safety refusals are removed, so it answers what other models " +
+                "decline. Community abliteration of Qwen3.5 4B by huihui-ai, quantized by mradermacher, " +
+                "not an official Qwen release. 2.26 GB, suits a 6 GB phone and still leaves room for a " +
+                "longer context; the Q4 build is 0.45 GB bigger.",
+            category = ModelCategory.CHAT,
+            readiness = Readiness.READY,
+            sizeBytes = 2_257_476_928L,
+            ramMb = 3200,
+            sha256 = "4fe023385e95d2c2d2125d65d761c28a176be8fc6915c96d7646d7a9652101b5",
+            downloadUrl = "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF/resolve/main/Huihui-Qwen3.5-4B-abliterated.Q3_K_M.gguf",
+            fileName = "Huihui-Qwen3.5-4B-abliterated.Q3_K_M.gguf",
+            templateAsset = null,
+            license = "Apache-2.0 (abliterated derivative)",
+            sourceUrl = "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+        ),
         // --- Vision ---------------------------------------------------
         ModelInfo(
             id = "liquid-fusion-vl-2b-q4km",
