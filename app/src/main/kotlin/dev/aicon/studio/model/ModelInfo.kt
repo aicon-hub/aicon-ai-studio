@@ -450,6 +450,27 @@ object ModelCatalog {
             license = "Apache-2.0",
             sourceUrl = "https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0",
         ),
+        // Uncensored, added at the owner's request. The abliteration removes
+        // refusals, so it answers prompts other models decline; it is a
+        // community build, not an official Qwen release. The caveat is on the
+        // card so nobody downloads it expecting the stock model's behaviour.
+        ModelInfo(
+            id = "qwen35-9b-heretic-q4km",
+            title = "Qwen3.5 9B uncensored (Q4_K_M)",
+            summary = "Uncensored build: the safety refusals are removed, so it answers what other models " +
+                "decline. Community abliteration of Qwen3.5 9B, quantized by mradermacher, not an official " +
+                "Qwen release. 5.63 GB, comfortable only on a 12 GB phone; smaller quants are on the model page.",
+            category = ModelCategory.CHAT,
+            readiness = Readiness.READY,
+            sizeBytes = 5_629_109_824L,
+            ramMb = 7500,
+            sha256 = "ab8d32f1c76aa3974428bcfc224cfecbd2665d8ee6af8b3cb604084dd0b4d39f",
+            downloadUrl = "https://huggingface.co/mradermacher/Qwen3.5-9B-ultra-uncensored-heretic-v2-GGUF/resolve/main/Qwen3.5-9B-ultra-uncensored-heretic-v2.Q4_K_M.gguf",
+            fileName = "Qwen3.5-9B-ultra-uncensored-heretic-v2.Q4_K_M.gguf",
+            templateAsset = null,
+            license = "Apache-2.0 (abliterated derivative)",
+            sourceUrl = "https://huggingface.co/mradermacher/Qwen3.5-9B-ultra-uncensored-heretic-v2-GGUF",
+        ),
         // --- Vision ---------------------------------------------------
         ModelInfo(
             id = "liquid-fusion-vl-2b-q4km",
