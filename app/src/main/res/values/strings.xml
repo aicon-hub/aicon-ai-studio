@@ -23,6 +23,7 @@
     <string name="buddy_preview_note">Calm motion holds every state still, the same way the phone\'s Remove animations setting does.</string>
 
     <!-- Waiting system -->
+    <string name="wait_downloading">Downloading model</string>
     <string name="wait_loading_model">Loading model</string>
     <string name="wait_reading_prompt">Reading your message</string>
     <string name="wait_writing_reply">Writing a reply</string>
