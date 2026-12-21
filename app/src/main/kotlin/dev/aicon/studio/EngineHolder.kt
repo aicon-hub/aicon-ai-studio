@@ -54,6 +54,7 @@ object EngineHolder {
                     AppSettings.perfContextSize,
                     AppSettings.perfKvQ8,
                 )
+                engine.setMaxTokens(AppSettings.perfMaxTokens)
                 engine.load(path)
             }
             _loadedModelPath.value = path
