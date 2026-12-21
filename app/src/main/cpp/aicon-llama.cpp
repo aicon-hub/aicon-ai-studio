@@ -66,6 +66,21 @@ static const char *CHATML_FALLBACK_TEMPLATE =
     "{% if add_generation_prompt %}{{ '<|im_start|>assistant\\n' }}{% endif %}";
 static bool g_template_fell_back = false;
 
+// Qwen3-family templates emit a thinking block unless the caller passes
+// enable_thinking=false, and llama.cpp v1.1.0's incremental formatter
+// (common_chat_format_single) has no way to pass template arguments. Setting
+// the variable in front of the model's own template turns thinking off for
+// templates that read it and is inert for templates that do not. An explicit
+// template from the app always wins.
+static void disable_thinking_in_template() {
+    if (g_model == nullptr || !g_chat_template_override.empty()) { return; }
+    const char * own = llama_model_chat_template(g_model, nullptr);
+    if (own == nullptr || std::strstr(own, "enable_thinking") == nullptr) { return; }
+    g_chat_template_override.assign("{%- set enable_thinking = false -%}");
+    g_chat_template_override.append(own);
+    LOGi("%s: thinking disabled for this model", __func__);
+}
+
 static void reinit_chat_templates() {
     if (g_model != nullptr) {
         g_chat_templates = common_chat_templates_init(g_model, g_chat_template_override);
@@ -197,6 +212,7 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativePrepare(JNIEnv * /*en
     }
     g_context = context;
     g_batch = common_batch(context);
+    disable_thinking_in_template();
     try {
         g_chat_templates = common_chat_templates_init(g_model, g_chat_template_override);
     } catch (const std::exception &e) {
@@ -205,6 +221,11 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativePrepare(JNIEnv * /*en
     }
     common_params_sampling sparams;
     sparams.temp = DEFAULT_SAMPLER_TEMP;
+    // llama.cpp ships the repeat penalty disabled (1.0) and small models loop
+    // without it. The rest stays llama.cpp's default: top_k 40, top_p 0.95,
+    // min_p 0.05.
+    sparams.penalty_repeat = 1.1f;
+    sparams.penalty_last_n = 64;
     g_sampler = common_sampler_init(g_model, sparams);
     return 0;
 }
@@ -285,9 +306,13 @@ static std::string chat_add_and_format(const std::string &role, const std::strin
 static llama_pos stop_generation_position;
 static std::string cached_token_chars;
 static std::ostringstream assistant_ss;
+// Set once a turn has stopped, so a further call cannot generate past the end
+// of the reply or record it a second time.
+static bool g_finished = false;
 
 static void reset_short_term_states() {
     stop_generation_position = 0;
+    g_finished = false;
     cached_token_chars.clear();
     assistant_ss.str("");
     g_decode_tokens = 0;
@@ -298,21 +323,25 @@ static int decode_tokens_in_batches(
         llama_context *context,
         common_batch &batch,
         const llama_tokens &tokens,
-        const llama_pos start_pos,
+        llama_pos &pos,
         const bool compute_last_logit = false) {
     for (int i = 0; i < (int) tokens.size(); i += BATCH_SIZE) {
         const int cur_batch_size = std::min((int) tokens.size() - i, BATCH_SIZE);
         batch.clear();
 
-        if (start_pos + i + cur_batch_size >= g_n_ctx - OVERFLOW_HEADROOM) {
+        if (pos + cur_batch_size >= g_n_ctx - OVERFLOW_HEADROOM) {
             LOGw("%s: batch won't fit into context, shifting", __func__);
             shift_context();
+            // shift_context() compacts the cache and moves current_position
+            // down. Carry on writing at the new end: the old position now
+            // sits past a gap the cache no longer has.
+            pos = current_position;
         }
 
         for (int j = 0; j < cur_batch_size; j++) {
             const llama_token token_id = tokens[i + j];
-            const llama_pos position = start_pos + i + j;
-            const bool want_logit = compute_last_logit && (i + j == tokens.size() - 1);
+            const llama_pos position = pos + j;
+            const bool want_logit = compute_last_logit && (i + j == (int) tokens.size() - 1);
             batch.add(token_id, position, 0, want_logit);
         }
 
@@ -321,6 +350,8 @@ static int decode_tokens_in_batches(
             LOGe("%s: llama_decode failed w/ %d", __func__, decode_result);
             return 1;
         }
+
+        pos += cur_batch_size;
     }
     return 0;
 }
@@ -373,7 +404,7 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessSystemPrompt(
         return 2;
     }
 
-    system_prompt_position = current_position = (int) system_tokens.size();
+    system_prompt_position = current_position;
     return 0;
   } catch (const std::exception &e) {
     LOGe("%s: %s", __func__, e.what());
@@ -453,7 +484,8 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeProcessUserPrompt(
         g_last_prefill_tps = user_prompt_size / (prefill_ms / 1000.0);
     }
 
-    current_position += user_prompt_size;
+    // decode_tokens_in_batches() already moved current_position past the
+    // prompt, including any shift it made to fit.
     stop_generation_position = current_position + n_predict;
     return 0;
   } catch (const std::exception &e) {
@@ -822,16 +854,32 @@ static bool is_valid_utf8(const char *string) {
     return true;
 }
 
+// A reply that stops at the token cap or on a decode error still lives in the
+// KV cache. Leaving it out of the formatted history makes the next turn
+// disagree with the cache, so record whatever was produced.
+static void record_assistant_turn() {
+    if (assistant_ss.str().empty()) { return; }
+    try {
+        chat_add_and_format(ROLE_ASSISTANT, assistant_ss.str());
+    } catch (const std::exception &e) {
+        LOGe("%s: %s", __func__, e.what());
+    }
+}
+
 // Generate one token. Returns true when generation should stop (EOG,
 // predict limit, or decode error); the produced text piece, if any, is in
 // out_piece (empty while a multi-byte UTF-8 character is still assembling).
 static bool generate_one(std::string &out_piece) {
+    if (g_finished) { return true; }
+
     if (current_position >= g_n_ctx - OVERFLOW_HEADROOM) {
         LOGw("%s: context full, shifting", __func__);
         shift_context();
     }
 
     if (current_position >= stop_generation_position) {
+        record_assistant_turn();
+        g_finished = true;
         return true;
     }
 
@@ -842,6 +890,8 @@ static bool generate_one(std::string &out_piece) {
     g_batch.add(new_token_id, current_position, 0, true);
     if (llama_process(g_context, LLAMA_PROCESS_TYPE_DECODE, g_batch.get()) != 0) {
         LOGe("%s: llama_decode() failed for generated token", __func__);
+        record_assistant_turn();
+        g_finished = true;
         return true;
     }
 
@@ -849,7 +899,8 @@ static bool generate_one(std::string &out_piece) {
     g_decode_tokens++;
 
     if (llama_vocab_is_eog(llama_model_get_vocab(g_model), new_token_id)) {
-        chat_add_and_format(ROLE_ASSISTANT, assistant_ss.str());
+        record_assistant_turn();
+        g_finished = true;
         return true;
     }
 
@@ -980,4 +1031,3 @@ JNIEXPORT void JNICALL
 Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativeShutdown(JNIEnv *, jobject /*unused*/) {
     llama_backend_free();
 }
-
