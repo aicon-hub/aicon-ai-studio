@@ -44,6 +44,10 @@ object AppSettings {
     var perfContextSize by mutableStateOf(2048)
         private set
 
+    /** Longest reply per turn, in tokens. */
+    var perfMaxTokens by mutableStateOf(512)
+        private set
+
     /** Quantize the KV cache to q8_0 (faster long chats, small quality cost). */
     var perfKvQ8 by mutableStateOf(false)
         private set
@@ -67,9 +71,11 @@ object AppSettings {
     private const val KEY_PERF_THREADS = "perf_threads"
     private const val KEY_PERF_CTX = "perf_context_size"
     private const val KEY_PERF_KV_Q8 = "perf_kv_q8"
+    private const val KEY_PERF_MAX_TOKENS = "perf_max_tokens"
     private const val KEY_DENSITY = "density_scale"
     private const val KEY_TEXT = "text_scale"
     val contextSizeChoices: List<Int> = listOf(1024, 2048, 4096)
+    val maxTokenChoices: List<Int> = listOf(256, 512, 1024, 2048)
     val densityChoices: List<Pair<Float, String>> =
         listOf(0.88f to "Compact", 1.0f to "Comfortable", 1.12f to "Spacious")
     val textScaleChoices: List<Pair<Float, String>> =
@@ -98,6 +104,7 @@ object AppSettings {
         customText = prefs.getLong(KEY_C_TEXT, 0L)
         perfThreads = prefs.getInt(KEY_PERF_THREADS, 0)
         perfContextSize = prefs.getInt(KEY_PERF_CTX, 2048)
+        perfMaxTokens = prefs.getInt(KEY_PERF_MAX_TOKENS, 512)
         perfKvQ8 = prefs.getBoolean(KEY_PERF_KV_Q8, false)
         densityScale = prefs.getFloat(KEY_DENSITY, 1.0f)
         textScale = prefs.getFloat(KEY_TEXT, 1.0f)
@@ -164,6 +171,11 @@ object AppSettings {
         prefs(context).edit().putInt(KEY_PERF_CTX, size).apply()
     }
 
+    fun setPerfMaxTokens(context: Context, tokens: Int) {
+        perfMaxTokens = tokens
+        prefs(context).edit().putInt(KEY_PERF_MAX_TOKENS, tokens).apply()
+    }
+
     fun setPerfKvQ8(context: Context, enabled: Boolean) {
         perfKvQ8 = enabled
         prefs(context).edit().putBoolean(KEY_PERF_KV_Q8, enabled).apply()
@@ -182,4 +194,3 @@ object AppSettings {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
-
