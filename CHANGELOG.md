@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-21
+
+### Fixed
+- Qwen3 answers start with the answer instead of a thinking block. These models think unless told not to, and the reply cap could be spent entirely on thinking, leaving a reply that stopped before it said anything.
+- A reply cut off by the length limit is kept in the conversation. Before, its words stayed in the model's memory but not in the chat history, so the next question was answered against a conversation the model could not see the same way.
+- Long chats no longer lose their place when the model makes room for a new message. The engine was writing new text at positions it had already compacted, which corrupted the conversation from that point on.
+- Models that fit are no longer refused. The app compared free memory with the model file size, but the file is mapped, not loaded whole, so a 4B model on a 6 GB phone was turned away even though it runs.
+- Replies no longer loop the same phrase. The repeat penalty was off.
+
+### Added
+- Reply length is a setting, 256 to 2048 tokens. 512 was a fixed cap and it is what turned a thinking model into silence.
+- The "message is trimmed" warning counts Malayalam honestly. It estimated tokens as characters divided by four, which under-counts Malayalam about five times.
+
+## [0.3.7] - 2026-12-21
+
+First release-signed build: the chat and navigation fixes from 0.3.6, the buddy and waiting preview, two uncensored Qwen3.5 models, and Malayalam strings for the new screens.
+
+
 ## [0.3.6] - 2026-12-04
 
 ### Added
@@ -113,7 +131,6 @@
 - Docs: threat model, security policy, architecture plan.
 - Brand: aperture mark (SVG + PNG), dark and light lockups, app icon.
 - llama.cpp v1.1.0 engine over a JNI bridge, built from source; basic chat screen with model picking.
-
 
 
 
