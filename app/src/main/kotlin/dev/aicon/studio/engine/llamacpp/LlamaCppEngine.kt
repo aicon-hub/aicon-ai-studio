@@ -45,6 +45,10 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
     @Volatile
     private var pendingKvQ8 = false
 
+    /** Longest reply per turn, in tokens. 0 or less falls back to the default. */
+    @Volatile
+    private var pendingMaxTokens = DEFAULT_MAX_PREDICT_TOKENS
+
     private external fun nativeInit(nativeLibDir: String)
     private external fun nativeLoadModel(modelPath: String): Int
     private external fun nativeLoadMmproj(mmprojPath: String): Int
@@ -83,6 +87,15 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
         pendingThreads = threads
         pendingContextSize = contextSize
         pendingKvQ8 = kvCacheQ8
+    }
+
+    /**
+     * Longest reply the engine will write in one turn. A thinking model spends
+     * part of this budget before it starts answering, so a short cap turns it
+     * into silence; the setting is the user's to raise.
+     */
+    fun setMaxTokens(tokens: Int) {
+        pendingMaxTokens = if (tokens > 0) tokens else DEFAULT_MAX_PREDICT_TOKENS
     }
 
     override fun hasVision(): Boolean = loaded && nativeHasVision()
@@ -146,11 +159,15 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
         val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
         val info = ActivityManager.MemoryInfo()
         am.getMemoryInfo(info)
-        if (info.availMem < modelBytes) {
+        // llama.cpp maps the model file instead of reading all of it into
+        // memory, so free RAM below the file size is not a reason to refuse:
+        // pages come in as they are used and can be dropped again. Only a
+        // model that cannot fit the phone's whole memory is hopeless.
+        val budget = (info.totalMem * 3) / 4
+        if (modelBytes > budget) {
             throw EngineException(
-                "Not enough free memory: this phone has about " + gb(info.availMem) +
-                    " GB free and this model is " + gb(modelBytes) +
-                    " GB before the chat context. Try a smaller model.",
+                "This model needs " + gb(modelBytes) + " GB and this phone has " + gb(info.totalMem) +
+                    " GB in total. Pick a smaller model.",
             )
         }
     }
@@ -185,11 +202,11 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
     override fun generate(prompt: String, history: List<ChatTurn>, imagePath: String?): Flow<String> = flow {
         if (!loaded) throw EngineException("No model loaded")
         if (imagePath == null) {
-            if (nativeProcessUserPrompt(prompt, MAX_PREDICT_TOKENS) != 0) {
+            if (nativeProcessUserPrompt(prompt, pendingMaxTokens) != 0) {
                 throw EngineException("Prompt processing failed.")
             }
         } else if (imagePath.endsWith(VIDEO_EXTENSION)) {
-            when (val code = nativeProcessUserPromptWithVideo(prompt, imagePath, MAX_PREDICT_TOKENS)) {
+            when (val code = nativeProcessUserPromptWithVideo(prompt, imagePath, pendingMaxTokens)) {
                 0 -> Unit
                 1 -> throw EngineException("This model cannot see video. Load a vision model from the Models screen.")
                 2 -> throw EngineException("The video frames could not be read. Pick the clip again.")
@@ -198,7 +215,7 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
                 else -> throw EngineException("The video could not be processed (code $code).")
             }
         } else {
-            when (nativeProcessUserPromptWithImage(prompt, imagePath, MAX_PREDICT_TOKENS)) {
+            when (nativeProcessUserPromptWithImage(prompt, imagePath, pendingMaxTokens)) {
                 0 -> Unit
                 1 -> throw EngineException("This model cannot see images. Load a vision model from the Models screen.")
                 2 -> throw EngineException("The image could not be read.")
@@ -225,7 +242,7 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
 
     companion object {
         private const val VIDEO_EXTENSION = ".aivf"
-        private const val MAX_PREDICT_TOKENS = 512
+        private const val DEFAULT_MAX_PREDICT_TOKENS = 512
         private const val GENERATE_BATCH_PIECES = 8
         private const val DEFAULT_SYSTEM_PROMPT =
             "You are a helpful assistant running fully on the user's phone. Answer plainly."
@@ -235,4 +252,3 @@ class LlamaCppEngine(private val appContext: Context) : InferenceEngine {
         }
     }
 }
-
