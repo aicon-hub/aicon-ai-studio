@@ -32,4 +32,7 @@
     <string name="wait_failed">Could not finish</string>
     <string name="wait_stop">Stop</string>
     <string name="wait_tokens">%1$d tokens</string>
+    <!-- Reply length -->
+    <string name="settings_reply_cap">Reply length</string>
+    <string name="settings_reply_cap_note">Longest reply, in tokens. A thinking model needs room here.</string>
 </resources>
