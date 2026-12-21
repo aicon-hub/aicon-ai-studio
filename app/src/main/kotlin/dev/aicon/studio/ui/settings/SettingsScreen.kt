@@ -1,5 +1,8 @@
 package dev.aicon.studio.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import dev.aicon.studio.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
@@ -263,6 +266,23 @@ fun SettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                Text(
+                    stringResource(R.string.settings_reply_cap),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppSettings.maxTokenChoices.forEach { tokens ->
+                        FilterChip(
+                            selected = AppSettings.perfMaxTokens == tokens,
+                            onClick = { AppSettings.setPerfMaxTokens(context, tokens) },
+                            label = { Text(tokens.toString()) },
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.settings_reply_cap_note),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Quantized KV cache (q8_0)", style = MaterialTheme.typography.bodyMedium)
@@ -337,5 +357,4 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
     }
 }
-
 
