@@ -301,7 +301,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 // The engine trims an oversized message in the middle to fit
                 // the context. Say so before the reply starts, so a trimmed
                 // answer is never a mystery.
-                if (fullPrompt.length / 4 > AppSettings.perfContextSize - 900) {
+                if (PromptEstimate.tokens(fullPrompt) > AppSettings.perfContextSize - 900) {
                     _status.value = "Long message: the middle is trimmed to fit the context."
                 }
                 engine
@@ -431,4 +431,3 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         refreshSessions()
     }
 }
-
