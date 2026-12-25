@@ -219,6 +219,16 @@ Java_dev_aicon_studio_engine_llamacpp_LlamaCppEngine_nativePrepare(JNIEnv * /*en
         LOGe("%s: %s", __func__, e.what());
         if (!fall_back_to_chatml(__func__)) { return 2; }
     }
+    // A GGUF with no builtin template leaves the engine with no role markers
+    // at all, so the model continues the transcript as raw text and answers as
+    // whoever spoke last. Frame every turn with ChatML instead of feeding it
+    // an unmarked wall of words.
+    if (!common_chat_templates_was_explicit(g_chat_templates.get())) {
+        LOGw("%s: model carries no chat template, using the ChatML fallback", __func__);
+        g_chat_template_override.assign(CHATML_FALLBACK_TEMPLATE);
+        reinit_chat_templates();
+    }
+
     common_params_sampling sparams;
     sparams.temp = DEFAULT_SAMPLER_TEMP;
     // llama.cpp ships the repeat penalty disabled (1.0) and small models loop
