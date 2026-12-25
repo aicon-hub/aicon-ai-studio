@@ -45,7 +45,7 @@ fun AiCoNStudioTheme(
             onTertiaryContainer = OnTertiaryContainerDark,
             background = SurfaceDark,
             onBackground = InkDark,
-            surface = SurfaceDark,
+            surface = Color(0xFF1D1916),
             onSurface = InkDark,
             surfaceVariant = SurfaceVariantDark,
             onSurfaceVariant = OnSurfaceVariantDark,
@@ -65,7 +65,9 @@ fun AiCoNStudioTheme(
             onTertiaryContainer = OnTertiaryContainerLight,
             background = SurfaceLight,
             onBackground = InkLight,
-            surface = SurfaceLight,
+            // One step above the page: a card or the composer with no lift
+            // against the same colour reads as a seam, not a surface.
+            surface = Color(0xFFFFFDF7),
             onSurface = InkLight,
             surfaceVariant = SurfaceVariantLight,
             onSurfaceVariant = OnSurfaceVariantLight,
