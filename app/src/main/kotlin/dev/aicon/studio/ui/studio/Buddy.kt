@@ -178,11 +178,20 @@ fun BuddyAvatar(
     diameter: Dp = 72.dp,
     pulse: Int = 0,
     @Suppress("UNUSED_PARAMETER") tint: Color = Studio.Accent,
+    /**
+     * The in-app calm switch. Slower and shallower, never stopped: he asked
+     * for a character that is always in motion.
+     */
+    calm: Boolean = false,
+    /**
+     * The phone's own Remove animations setting. This one does freeze the
+     * character, because a person who turned that on asked for stillness, and
+     * that outranks the app's default.
+     */
     reduced: Boolean = rememberReducedMotion(),
 ) {
-    // Calm motion is slower and shallower, never stopped.
-    val speed = if (reduced) 2.6f else 1f
-    val depth = if (reduced) 0.4f else 1f
+    val speed = if (calm) 2.6f else 1f
+    val depth = if (reduced) 0f else if (calm) 0.4f else 1f
 
     val motion = rememberInfiniteTransition(label = "buddy")
     val breath by motion.animateFloat(
@@ -216,7 +225,7 @@ fun BuddyAvatar(
     // A kick per real event: one token, one stroke. Nothing here ticks alone.
     val kick = remember { Animatable(0f) }
     LaunchedEffect(pulse) {
-        if (pulse == 0) return@LaunchedEffect
+        if (pulse == 0 || reduced) return@LaunchedEffect
         kick.snapTo(1f)
         kick.animateTo(0f, tween(if (reduced) 420 else Studio.PulseMs))
     }
@@ -224,7 +233,7 @@ fun BuddyAvatar(
     // Idle keeps its blink: the one timer the sheet allows.
     val blink = remember { Animatable(0f) }
     LaunchedEffect(state, reduced) {
-        if (state != BuddyState.Idle) return@LaunchedEffect
+        if (state != BuddyState.Idle || reduced) return@LaunchedEffect
         while (true) {
             kotlinx.coroutines.delay(Random.nextLong(4000, 6000))
             blink.snapTo(1f)
@@ -239,10 +248,11 @@ fun BuddyAvatar(
         drawBuddy(
             state = state,
             detail = detail,
-            breath = breath,
-            sway = sway,
-            spin = spin,
-            kick = kick.value,
+            // Under the phone's setting the character holds one legible frame.
+            breath = if (reduced) 0.5f else breath,
+            sway = if (reduced) 0.5f else sway,
+            spin = if (reduced) 0.35f else spin,
+            kick = if (reduced) 0f else kick.value,
             blink = if (state == BuddyState.Idle) blink.value else 0f,
             depth = depth,
         )
@@ -256,6 +266,7 @@ fun BuddyBadge(
     modifier: Modifier = Modifier,
     pulse: Int = 0,
     @Suppress("UNUSED_PARAMETER") tint: Color = Studio.Accent,
+    calm: Boolean = false,
     reduced: Boolean = rememberReducedMotion(),
 ) {
     BuddyAvatar(
@@ -263,6 +274,7 @@ fun BuddyBadge(
         modifier = modifier,
         diameter = 26.dp,
         pulse = pulse,
+        calm = calm,
         reduced = reduced,
     )
 }
