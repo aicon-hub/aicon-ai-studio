@@ -206,7 +206,7 @@ private fun StateTile(
             state = state,
             diameter = 56.dp,
             pulse = pulse,
-            reduced = calm,
+            calm = calm,
         )
         Spacer(Modifier.height(10.dp))
         Text(
