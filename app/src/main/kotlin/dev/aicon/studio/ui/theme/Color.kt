@@ -5,30 +5,44 @@ import androidx.compose.ui.graphics.Color
 /** AiCoN AI Studio iris, from the picked logo (#7C5CFF, gradient to #6A4DFF). */
 val BrandIris = Color(0xFF7C5CFF)
 val BrandIrisDeep = Color(0xFF6A4DFF)
-val InkLight = Color(0xFF16131C)
-val InkDark = Color(0xFFF4F1FB)
-val SurfaceLight = Color(0xFFFBFAFF)
-val SurfaceDark = Color(0xFF17131F)
 
-// Neutral purple-grey steps used across both schemes.
-val SurfaceVariantLight = Color(0xFFEDE8F7)
-val SurfaceVariantDark = Color(0xFF2B2536)
-val OnSurfaceVariantLight = Color(0xFF575064)
-val OnSurfaceVariantDark = Color(0xFFBDB3CC)
-val OutlineLight = Color(0xFFC9C1D9)
-val OutlineDark = Color(0xFF4A4159)
-val SecondaryLight = Color(0xFF6B6480)
-val SecondaryDark = Color(0xFFA79FBA)
-val SecondaryContainerLight = Color(0xFFEAE4F6)
-val SecondaryContainerDark = Color(0xFF35304A)
-val OnSecondaryContainerLight = Color(0xFF2A2438)
-val OnSecondaryContainerDark = Color(0xFFE4DEF3)
+/**
+ * Paper and ink.
+ *
+ * The app is a studio, and the buddy is drawn in crayon and watercolour on
+ * cream paper. The surface is that same paper, the text is ink, and the only
+ * saturated colour anywhere is the buddy's ember. Iris stays the accent so the
+ * picked logo still leads, but it appears in one place per screen rather than
+ * tinting the whole interface, which is what made it read as a stock Material
+ * app.
+ */
+val InkLight = Color(0xFF14110F)
+val InkDark = Color(0xFFF2ECE0)
+val SurfaceLight = Color(0xFFF7F3E8)
+val SurfaceDark = Color(0xFF14110F)
 
-// Warm accents for "needs attention" surfaces (needs-runtime, live chip).
-val TertiaryContainerLight = Color(0xFFF9ECD4)
-val TertiaryContainerDark = Color(0xFF3A2F16)
-val OnTertiaryContainerLight = Color(0xFF4A3300)
-val OnTertiaryContainerDark = Color(0xFFEFD9A7)
+// Warm neutrals, paper in light and lamp-lit ink in dark.
+val SurfaceVariantLight = Color(0xFFEFE8D9)
+val SurfaceVariantDark = Color(0xFF221D19)
+val OnSurfaceVariantLight = Color(0xFF6E655A)
+val OnSurfaceVariantDark = Color(0xFFB3A897)
+val OutlineLight = Color(0xFFD8CFBE)
+val OutlineDark = Color(0xFF3A332C)
+val SecondaryLight = Color(0xFF8C8378)
+val SecondaryDark = Color(0xFFA39A8C)
+val SecondaryContainerLight = Color(0xFFF6E7D7)
+val SecondaryContainerDark = Color(0xFF2E2620)
+val OnSecondaryContainerLight = Color(0xFF3A2A18)
+val OnSecondaryContainerDark = Color(0xFFF0E7DA)
+
+// Ember, for "needs attention" surfaces (needs-runtime, live chip).
+val TertiaryContainerLight = Color(0xFFFBE3D2)
+val TertiaryContainerDark = Color(0xFF3A2113)
+val OnTertiaryContainerLight = Color(0xFF5A2A0C)
+val OnTertiaryContainerDark = Color(0xFFFFC9A3)
+
+/** The buddy's ember, the one warm colour the interface shares with him. */
+val Ember = Color(0xFFFB7C39)
 
 /** Blend two colors; t = 1 returns other. */
 fun Color.mix(other: Color, t: Float): Color = Color(
