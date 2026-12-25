@@ -51,7 +51,6 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BuddyGalleryScreen(onBack: () -> Unit) {
-    var orange by remember { mutableStateOf(false) }
     var calm by remember { mutableStateOf(false) }
     var demo by remember { mutableIntStateOf(0) }
 
@@ -63,8 +62,8 @@ fun BuddyGalleryScreen(onBack: () -> Unit) {
         }
     }
 
-    val tint: Color = if (orange) Studio.Orange else Studio.Iris
-    val states = listOf(
+    val tint: Color = Studio.Accent
+    val appStates = listOf(
         BuddyState.Idle,
         BuddyState.Listening,
         BuddyState.Thinking,
@@ -72,6 +71,14 @@ fun BuddyGalleryScreen(onBack: () -> Unit) {
         BuddyState.Done,
         BuddyState.Error,
         BuddyState.Offline,
+    )
+    val feelings = listOf(
+        BuddyState.Happy,
+        BuddyState.Curious,
+        BuddyState.Surprised,
+        BuddyState.Wink,
+        BuddyState.Love,
+        BuddyState.Sleepy,
     )
 
     Scaffold(
@@ -94,26 +101,6 @@ fun BuddyGalleryScreen(onBack: () -> Unit) {
         ) {
             Spacer(Modifier.height(8.dp))
 
-            // Tint
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.buddy_preview_tint),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                FilterChip(
-                    selected = !orange,
-                    onClick = { orange = false },
-                    label = { Text(stringResource(R.string.buddy_preview_tint_iris)) },
-                )
-                Spacer(Modifier.width(8.dp))
-                FilterChip(
-                    selected = orange,
-                    onClick = { orange = true },
-                    label = { Text(stringResource(R.string.buddy_preview_tint_orange)) },
-                )
-            }
-
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -128,23 +115,11 @@ fun BuddyGalleryScreen(onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.buddy_preview_states))
 
             // Two per row keeps every label on one line at 360dp.
-            states.chunked(2).forEach { pair ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    pair.forEach { state ->
-                        StateTile(
-                            state = state,
-                            tint = tint,
-                            calm = calm,
-                            pulse = demo,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
+            StateGrid(appStates, calm, demo)
+
+            Spacer(Modifier.height(16.dp))
+            SectionTitle(stringResource(R.string.buddy_preview_feelings))
+            StateGrid(feelings, calm, demo)
 
             Spacer(Modifier.height(20.dp))
             SectionTitle(stringResource(R.string.buddy_preview_waits))
@@ -200,9 +175,23 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
+private fun StateGrid(states: List<BuddyState>, calm: Boolean, pulse: Int) {
+    states.chunked(2).forEach { pair ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            pair.forEach { state ->
+                StateTile(state = state, calm = calm, pulse = pulse, modifier = Modifier.weight(1f))
+            }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
 private fun StateTile(
     state: BuddyState,
-    tint: Color,
     calm: Boolean,
     pulse: Int,
     modifier: Modifier = Modifier,
@@ -217,7 +206,6 @@ private fun StateTile(
             state = state,
             diameter = 56.dp,
             pulse = pulse,
-            tint = tint,
             reduced = calm,
         )
         Spacer(Modifier.height(10.dp))
