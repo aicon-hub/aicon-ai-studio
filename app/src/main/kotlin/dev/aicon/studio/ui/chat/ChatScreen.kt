@@ -43,6 +43,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import dev.aicon.studio.ui.studio.WaitStage
+import dev.aicon.studio.ui.studio.WaitStrip
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,6 +96,7 @@ fun ChatScreen(
     val approval by vm.approval.collectAsStateWithLifecycle()
     val liveSpeed by vm.liveSpeed.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
+    val wait by vm.wait.collectAsStateWithLifecycle()
     val pendingNote by vm.pendingNote.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
@@ -308,6 +312,23 @@ fun ChatScreen(
                     },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
+            }
+            // The buddy waits here while the engine works. Done, failed and
+            // stopped hand the space back after a moment.
+            wait?.let { snapshot ->
+                WaitStrip(
+                    snapshot = snapshot,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+            LaunchedEffect(wait?.stage) {
+                when (wait?.stage) {
+                    WaitStage.Done, WaitStage.Stopped, WaitStage.Failed -> {
+                        delay(4000)
+                        vm.clearWait()
+                    }
+                    else -> Unit
+                }
             }
             status?.let { text ->
                 Column(
@@ -541,5 +562,4 @@ private fun queryDisplayName(resolver: android.content.ContentResolver, uri: and
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
     }.getOrNull()
-
 
