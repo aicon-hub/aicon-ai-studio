@@ -35,4 +35,12 @@
     <!-- Reply length -->
     <string name="settings_reply_cap">Reply length</string>
     <string name="settings_reply_cap_note">Longest reply, in tokens. A thinking model needs room here.</string>
+    <!-- Feelings -->
+    <string name="buddy_preview_feelings">Feelings</string>
+    <string name="buddy_feeling_happy">Happy</string>
+    <string name="buddy_feeling_curious">Curious</string>
+    <string name="buddy_feeling_surprised">Surprised</string>
+    <string name="buddy_feeling_wink">Wink</string>
+    <string name="buddy_feeling_love">Love</string>
+    <string name="buddy_feeling_sleepy">Sleepy</string>
 </resources>
