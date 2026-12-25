@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,6 +50,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import dev.aicon.studio.ui.studio.BuddyAvatar
+import dev.aicon.studio.ui.studio.BuddyState
 import dev.aicon.studio.ui.studio.WaitStage
 import dev.aicon.studio.ui.studio.WaitStrip
 import kotlinx.coroutines.delay
@@ -184,40 +188,48 @@ fun ChatScreen(
         // second half of the double shrink that pushed the composer up.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu")
-                    }
-                },
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_aicon_mark),
-                            contentDescription = null,
-                            modifier = Modifier.height(24.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("AiCoN ") }
-                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = BrandIris)) { append("AI") }
-                                append(" Studio")
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                },
-                actions = {
-                    TextButton(onClick = { vm.setAgentMode(!agentMode) }) {
-                        Text(
-                            "Agent",
-                            color = if (agentMode) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                        )
-                    }
-                },
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
+                    .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(Icons.Default.Menu, contentDescription = "Menu")
+                }
+                // The buddy stands in the chat, always, and reports what the
+                // engine is actually doing.
+                BuddyAvatar(
+                    state = when {
+                        modelPath == null -> BuddyState.Offline
+                        busy -> BuddyState.Writing
+                        else -> BuddyState.Idle
+                    },
+                    diameter = 34.dp,
+                    pulse = wait?.tokens ?: 0,
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "AiCoN Studio",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        if (modelPath == null) "No model loaded" else "On this phone",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { vm.setAgentMode(!agentMode) }) {
+                    Text(
+                        "Agent",
+                        color = if (agentMode) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -225,7 +237,6 @@ fun ChatScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
                 .imePadding()
                 .consumeWindowInsets(WindowInsets.ime),
         ) {
@@ -404,10 +415,10 @@ fun ChatScreen(
 @Composable
 private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
     val shape = RoundedCornerShape(
-        topStart = 18.dp,
-        topEnd = 18.dp,
-        bottomStart = if (msg.fromUser) 18.dp else 4.dp,
-        bottomEnd = if (msg.fromUser) 4.dp else 18.dp,
+        topStart = 20.dp,
+        topEnd = 20.dp,
+        bottomStart = 20.dp,
+        bottomEnd = 7.dp,
     )
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -419,13 +430,21 @@ private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
             }
             Surface(
                 modifier = Modifier.weight(0.88f, fill = false),
-                color = if (msg.fromUser) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (msg.fromUser) MaterialTheme.colorScheme.onPrimary
+                color = if (msg.fromUser) MaterialTheme.colorScheme.secondaryContainer
+                else Color.Transparent,
+                contentColor = if (msg.fromUser) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurface,
-                shape = shape,
+                shape = if (msg.fromUser) shape else RectangleShape,
+                border = if (msg.fromUser) {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                } else null,
             ) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = if (msg.fromUser) 15.dp else 0.dp,
+                        vertical = if (msg.fromUser) 11.dp else 0.dp,
+                    ),
+                ) {
                     msg.imagePath?.let { path ->
                         val bitmap = remember(path) {
                             BitmapFactory.decodeFile(path)?.asImageBitmap()
