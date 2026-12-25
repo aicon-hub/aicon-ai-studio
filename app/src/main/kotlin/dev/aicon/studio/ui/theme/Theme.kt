@@ -32,9 +32,12 @@ fun AiCoNStudioTheme(
     val scheme = if (palette != null) {
         paletteScheme(palette, darkTheme)
     } else if (darkTheme) {
+        // Dark is its own theme, not the paper page with the lights off: a warm
+        // near-black, surfaces a shade above it, and ember as the one confident
+        // accent. Light keeps the iris that was approved.
         darkColorScheme(
-            primary = accent,
-            onPrimary = Color.White,
+            primary = Ember,
+            onPrimary = Color(0xFF1A1206),
             primaryContainer = accent.mix(SurfaceDark, 0.7f),
             onPrimaryContainer = InkDark,
             secondary = SecondaryDark,
@@ -45,7 +48,7 @@ fun AiCoNStudioTheme(
             onTertiaryContainer = OnTertiaryContainerDark,
             background = SurfaceDark,
             onBackground = InkDark,
-            surface = Color(0xFF1D1916),
+            surface = Color(0xFF1B1714),
             onSurface = InkDark,
             surfaceVariant = SurfaceVariantDark,
             onSurfaceVariant = OnSurfaceVariantDark,
