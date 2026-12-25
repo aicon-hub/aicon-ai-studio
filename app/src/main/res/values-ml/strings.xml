@@ -32,4 +32,12 @@
     <string name="wait_tokens">%1$d ടോക്കണുകൾ</string>
     <string name="settings_reply_cap">മറുപടിയുടെ നീളം</string>
     <string name="settings_reply_cap_note">മറുപടിയുടെ പരമാവധി നീളം, ടോക്കണുകളിൽ. ചിന്തിക്കുന്ന മോഡലുകൾക്ക് ഇവിടെ കൂടുതൽ സ്ഥലം വേണം.</string>
+    <!-- Feelings -->
+    <string name="buddy_preview_feelings">Feelings</string>
+    <string name="buddy_feeling_happy">Happy</string>
+    <string name="buddy_feeling_curious">Curious</string>
+    <string name="buddy_feeling_surprised">Surprised</string>
+    <string name="buddy_feeling_wink">Wink</string>
+    <string name="buddy_feeling_love">Love</string>
+    <string name="buddy_feeling_sleepy">Sleepy</string>
 </resources>
