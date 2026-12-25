@@ -1,4 +1,6 @@
 package dev.aicon.studio.ui.chat
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.systemBars
 
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
