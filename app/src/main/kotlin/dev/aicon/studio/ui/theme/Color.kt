@@ -17,23 +17,23 @@ val BrandIrisDeep = Color(0xFF6A4DFF)
  * app.
  */
 val InkLight = Color(0xFF14110F)
-val InkDark = Color(0xFFF2ECE0)
+val InkDark = Color(0xFFF4EDE3)
 val SurfaceLight = Color(0xFFF7F3E8)
-val SurfaceDark = Color(0xFF14110F)
+val SurfaceDark = Color(0xFF12100E)
 
 // Warm neutrals, paper in light and lamp-lit ink in dark.
 val SurfaceVariantLight = Color(0xFFEFE8D9)
-val SurfaceVariantDark = Color(0xFF221D19)
+val SurfaceVariantDark = Color(0xFF241E19)
 val OnSurfaceVariantLight = Color(0xFF6E655A)
-val OnSurfaceVariantDark = Color(0xFFB3A897)
+val OnSurfaceVariantDark = Color(0xFFA99C8B)
 val OutlineLight = Color(0xFFD8CFBE)
-val OutlineDark = Color(0xFF3A332C)
+val OutlineDark = Color(0xFF3A312A)
 val SecondaryLight = Color(0xFF8C8378)
-val SecondaryDark = Color(0xFFA39A8C)
+val SecondaryDark = Color(0xFFA99C8B)
 val SecondaryContainerLight = Color(0xFFF6E7D7)
-val SecondaryContainerDark = Color(0xFF2E2620)
+val SecondaryContainerDark = Color(0xFF2A211A)
 val OnSecondaryContainerLight = Color(0xFF3A2A18)
-val OnSecondaryContainerDark = Color(0xFFF0E7DA)
+val OnSecondaryContainerDark = Color(0xFFFBE6D6)
 
 // Ember, for "needs attention" surfaces (needs-runtime, live chip).
 val TertiaryContainerLight = Color(0xFFFBE3D2)
