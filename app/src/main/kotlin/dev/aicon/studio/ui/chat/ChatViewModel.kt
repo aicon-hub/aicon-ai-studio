@@ -15,6 +15,8 @@ import dev.aicon.studio.chat.StoredMessage
 import dev.aicon.studio.chat.VideoException
 import dev.aicon.studio.chat.VideoFrames
 import dev.aicon.studio.settings.AppSettings
+import dev.aicon.studio.ui.studio.WaitSnapshot
+import dev.aicon.studio.ui.studio.WaitStage
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -87,6 +89,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** What the app is doing before the first word: reading or analysing a video. */
     private val _status = MutableStateFlow<String?>(null)
     val status: StateFlow<String?> = _status.asStateFlow()
+
+    /**
+     * What the waiting strip above the composer is showing. Every field comes
+     * from the engine: the stage from what it is doing, the count from tokens
+     * that actually arrived.
+     */
+    private val _wait = MutableStateFlow<WaitSnapshot?>(null)
+    val wait: StateFlow<WaitSnapshot?> = _wait.asStateFlow()
+
+    fun clearWait() {
+        _wait.value = null
+    }
 
     private val _pendingNote = MutableStateFlow<String?>(null)
     val pendingNote: StateFlow<String?> = _pendingNote.asStateFlow()
@@ -287,10 +301,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             _busy.value = true
             _error.value = null
             _liveSpeed.value = null
+            _wait.value = WaitSnapshot(WaitStage.ReadingPrompt)
             if (VideoFrames.isVideoBundle(imagePath)) {
                 _status.value = "Analysing video. This can take a minute or two on a phone."
             }
             var words = 0
+            var emitted = 0
             val startedAt = SystemClock.elapsedRealtime()
             val history = _messages.value
                 .filter { !it.streaming }
@@ -308,7 +324,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     .generate(fullPrompt, history, imagePath)
                     .collect { token ->
                         _status.value = null
+                        emitted++
                         words += token.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
+                        _wait.value = WaitSnapshot(WaitStage.WritingReply, tokens = emitted)
                         _messages.update { list ->
                             list.map { if (it.id == replyId) it.copy(text = it.text + token) else it }
                         }
@@ -320,6 +338,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 val elapsedSec = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
                 val stats = engine.stats()
+                _wait.value = WaitSnapshot(
+                    WaitStage.Done,
+                    tokens = emitted,
+                    tokPerSec = stats.decodeTokPerSec,
+                )
                 val caption = when {
                     stats.generatedTokens <= 0 -> null
                     stats.decodeTokPerSec > 0 && words > 0 ->
@@ -343,6 +366,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 Savings.record(getApplication(), stats.generatedTokens)
             } catch (e: EngineException) {
                 _error.value = e.message
+                _wait.value = WaitSnapshot(WaitStage.Failed, detail = e.message)
                 _messages.update { list -> list.filterNot { it.id == replyId } }
             } finally {
                 _busy.value = false
