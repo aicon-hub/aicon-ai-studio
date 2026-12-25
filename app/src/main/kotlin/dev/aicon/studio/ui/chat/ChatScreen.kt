@@ -13,7 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -173,6 +178,11 @@ fun ChatScreen(
     }
 
     Scaffold(
+        // The window no longer resizes for the keyboard (adjustNothing in the
+        // manifest), so the IME inset is applied exactly once, here, on the
+        // root column below. A Scaffold that also subtracted the bars was the
+        // second half of the double shrink that pushed the composer up.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -215,7 +225,9 @@ fun ChatScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding(),
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
+                .imePadding()
+                .consumeWindowInsets(WindowInsets.ime),
         ) {
             if (modelPath == null) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
