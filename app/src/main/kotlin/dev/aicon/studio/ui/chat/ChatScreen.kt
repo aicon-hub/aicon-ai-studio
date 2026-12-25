@@ -40,7 +40,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -373,40 +374,58 @@ fun ChatScreen(
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
-            Row(
+            // The composer is a paper pill that floats over the page, so the
+            // chat reads as writing on paper rather than as a form.
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+                shadowElevation = 10.dp,
             ) {
-                IconButton(onClick = { attachPicker.launch(arrayOf("text/*")) }) {
-                    Icon(Icons.Default.Add, contentDescription = "Attach a file")
-                }
-                if (visionReady) {
-                    TextButton(onClick = { imagePicker.launch("image/*") }) {
-                        Text("Photo")
-                    }
-                    TextButton(onClick = { videoPicker.launch("video/*") }) {
-                        Text("Video")
-                    }
-                }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("Message") },
-                    maxLines = 4,
-                    shape = MaterialTheme.shapes.large,
-                )
-                Button(
-                    onClick = {
-                        vm.send(draft)
-                        draft = ""
-                    },
-                    enabled = draft.isNotBlank() && !busy,
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 6.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("Send")
+                    IconButton(onClick = { attachPicker.launch(arrayOf("text/*")) }) {
+                        Icon(Icons.Default.Add, contentDescription = "Attach a file")
+                    }
+                    if (visionReady) {
+                        TextButton(onClick = { imagePicker.launch("image/*") }) {
+                            Text("Photo")
+                        }
+                        TextButton(onClick = { videoPicker.launch("video/*") }) {
+                            Text("Video")
+                        }
+                    }
+                    TextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Ask anything") },
+                        maxLines = 4,
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                        ),
+                    )
+                    Button(
+                        onClick = {
+                            vm.send(draft)
+                            draft = ""
+                        },
+                        enabled = draft.isNotBlank() && !busy,
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Text("Send")
+                    }
                 }
             }
         }
