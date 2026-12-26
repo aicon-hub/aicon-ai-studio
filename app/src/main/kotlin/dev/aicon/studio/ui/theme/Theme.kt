@@ -32,27 +32,26 @@ fun AiCoNStudioTheme(
     val scheme = if (palette != null) {
         paletteScheme(palette, darkTheme)
     } else if (darkTheme) {
-        // Dark is its own theme, not the paper page with the lights off: a warm
-        // near-black, surfaces a shade above it, and ember as the one confident
-        // accent. Light keeps the iris that was approved.
+        // Dark is its own theme: a cool midnight room where the buddy is the
+        // only warm light. Navy ink, glass surfaces, cool white controls.
         darkColorScheme(
-            primary = Ember,
-            onPrimary = Color(0xFF1A1206),
-            primaryContainer = accent.mix(SurfaceDark, 0.7f),
-            onPrimaryContainer = InkDark,
-            secondary = SecondaryDark,
-            onSecondary = InkLight,
-            secondaryContainer = SecondaryContainerDark,
-            onSecondaryContainer = OnSecondaryContainerDark,
-            tertiaryContainer = TertiaryContainerDark,
-            onTertiaryContainer = OnTertiaryContainerDark,
-            background = SurfaceDark,
-            onBackground = InkDark,
-            surface = Color(0xFF1B1714),
-            onSurface = InkDark,
-            surfaceVariant = SurfaceVariantDark,
-            onSurfaceVariant = OnSurfaceVariantDark,
-            outline = OutlineDark,
+            primary = NightControl,
+            onPrimary = NightOnControl,
+            primaryContainer = NightSurfaceHigh,
+            onPrimaryContainer = NightInk,
+            secondary = NightInkDim,
+            onSecondary = NightOnControl,
+            secondaryContainer = NightGlass,
+            onSecondaryContainer = NightInk,
+            tertiaryContainer = Color(0xFF3A2113),
+            onTertiaryContainer = Color(0xFFFFC9A3),
+            background = NightBase,
+            onBackground = NightInk,
+            surface = NightSurface,
+            onSurface = NightInk,
+            surfaceVariant = NightSurfaceHigh,
+            onSurfaceVariant = NightInkDim,
+            outline = NightHairline,
         )
     } else {
         lightColorScheme(
