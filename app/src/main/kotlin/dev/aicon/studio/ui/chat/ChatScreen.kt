@@ -22,6 +22,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.luminance
+import dev.aicon.studio.ui.theme.NightControl
+import dev.aicon.studio.ui.theme.NightGlass
+import dev.aicon.studio.ui.theme.NightHairline
+import dev.aicon.studio.ui.theme.NightSurfaceHigh
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -185,6 +190,7 @@ fun ChatScreen(
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
     }
 
+    val night = MaterialTheme.colorScheme.background.luminance() < 0.35f
     Scaffold(
         // The window no longer resizes for the keyboard (adjustNothing in the
         // manifest), so the IME inset is applied exactly once, here, on the
@@ -383,9 +389,12 @@ fun ChatScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 shape = RoundedCornerShape(26.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
-                shadowElevation = 10.dp,
+                color = if (night) NightSurfaceHigh else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    1.dp,
+                    if (night) NightHairline else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+                ),
+                shadowElevation = if (night) 2.dp else 10.dp,
             ) {
                 Row(
                     modifier = Modifier
@@ -436,6 +445,7 @@ fun ChatScreen(
 
 @Composable
 private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
+    val night = MaterialTheme.colorScheme.background.luminance() < 0.35f
     val shape = RoundedCornerShape(
         topStart = 20.dp,
         topEnd = 20.dp,
@@ -452,13 +462,19 @@ private fun Bubble(msg: ChatMessage, onSave: (() -> Unit)?) {
             }
             Surface(
                 modifier = Modifier.weight(0.88f, fill = false),
-                color = if (msg.fromUser) MaterialTheme.colorScheme.secondaryContainer
-                else Color.Transparent,
+                color = if (msg.fromUser) {
+                    if (night) NightGlass else MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    Color.Transparent
+                },
                 contentColor = if (msg.fromUser) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurface,
                 shape = if (msg.fromUser) shape else RectangleShape,
                 border = if (msg.fromUser) {
-                    BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                    BorderStroke(
+                        1.dp,
+                        if (night) NightHairline else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+                    )
                 } else null,
             ) {
                 Column(
@@ -615,4 +631,3 @@ private fun queryDisplayName(resolver: android.content.ContentResolver, uri: and
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
     }.getOrNull()
-
