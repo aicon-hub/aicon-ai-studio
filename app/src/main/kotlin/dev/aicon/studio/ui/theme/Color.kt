@@ -44,6 +44,27 @@ val OnTertiaryContainerDark = Color(0xFFFFC9A3)
 /** The buddy's ember, the one warm colour the interface shares with him. */
 val Ember = Color(0xFFFB7C39)
 
+
+/**
+ * Night glass.
+ *
+ * Dark has its own identity: a cool midnight room where the buddy is the only
+ * warm light. Deep navy ink, surfaces that lift as glass with a cool hairline,
+ * and cool white for the controls, so the ember never becomes paint again.
+ */
+val NightTop = Color(0xFF0D1421)
+val NightBase = Color(0xFF0A101B)
+val NightDeep = Color(0xFF070B12)
+val NightSurface = Color(0xFF121A28)
+val NightSurfaceHigh = Color(0xFF182338)
+val NightGlass = Color(0xFF1E2A3E)
+val NightHairline = Color(0xFF2B3A52)
+val NightRim = Color(0xFFD6E6FF)
+val NightInk = Color(0xFFE9EEF7)
+val NightInkDim = Color(0xFFB3C0D4)
+val NightControl = Color(0xFFF2F6FC)
+val NightOnControl = Color(0xFF0B1220)
+
 /** Blend two colors; t = 1 returns other. */
 fun Color.mix(other: Color, t: Float): Color = Color(
     red = red + (other.red - red) * t,
