@@ -32,8 +32,8 @@ fun AiCoNStudioTheme(
     val scheme = if (palette != null) {
         paletteScheme(palette, darkTheme)
     } else if (darkTheme) {
-        // Dark is its own theme: a cool midnight room where the buddy is the
-        // only warm light. Navy ink, glass surfaces, cool white controls.
+        // Dark is neutral, after the Instinct app's own dark mode: flat
+        // near-black ground, three readable text steps, ember only as accent.
         darkColorScheme(
             primary = NightControl,
             onPrimary = NightOnControl,
