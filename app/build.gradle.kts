@@ -81,8 +81,8 @@ android {
         applicationId = "dev.aicon.studio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.3.9"
+        versionCode = 18
+        versionName = "0.4.0"
 
         ndk {
             // Phones run arm64; x86_64 covers emulators.
@@ -144,6 +144,5 @@ dependencies {
 
     testImplementation(libs.junit)
 }
-
 
 
