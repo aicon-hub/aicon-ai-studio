@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+- The buddy is now the drawn character from the six expression sheets: 92 faces cut out of the artwork, transparent, named by the expression they make, and wired to the app's real states. Each state gets its own face, and the rest of the set is available as reactions.
+- Every face is animated rather than held still: a breath, a sway, a small hop on each token and a blink on the whole sticker, all of which the phone's Remove animations setting still stops.
+- In light mode the buddy sits on a soft disc, because the art was drawn on black and a white-bodied face needs an edge against cream paper.
+- The buddy preview screen lists all 92 faces by name.
+
+### Changed
+- The buddy is no longer drawn in code. `BuddySticker` art replaced the Canvas body inside `BuddyAvatar`; the state enum, the labels, the waiting strip and the chat header are unchanged.
+
 ## [0.3.8] - 2026-12-21
 
 ### Fixed

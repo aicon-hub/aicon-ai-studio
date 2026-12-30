@@ -1,0 +1,273 @@
+package dev.aicon.studio.ui.studio
+
+import dev.aicon.studio.R
+
+/**
+ * The cut face set: every sticker from the six sheets, named by the expression
+ * it is making. Nothing here carries the printed words from the sheets; the
+ * label text was removed from the art and the names are ours.
+ *
+ * The character is always the same character. A state picks the face that
+ * reads as that state, and the small sizes fall back to a face with a filled
+ * ink visor, because a white-bodied face has no edge to sit on at 34 dp.
+ */
+object BuddyFaces {
+
+    val all: List<Pair<String, Int>> = listOf(
+        "amazing-stars" to R.drawable.buddy_amazing_stars,
+        "angry-fume" to R.drawable.buddy_angry_fume,
+        "angry-steam" to R.drawable.buddy_angry_steam,
+        "aww-hands" to R.drawable.buddy_aww_hands,
+        "boba" to R.drawable.buddy_boba,
+        "bulb-idea" to R.drawable.buddy_bulb_idea,
+        "cat-head" to R.drawable.buddy_cat_head,
+        "cheer-arms" to R.drawable.buddy_cheer_arms,
+        "chill-lie" to R.drawable.buddy_chill_lie,
+        "coding" to R.drawable.buddy_coding,
+        "coding-brackets" to R.drawable.buddy_coding_brackets,
+        "coding-brackets-2" to R.drawable.buddy_coding_brackets_2,
+        "coding-laptop" to R.drawable.buddy_coding_laptop,
+        "confetti-celebrate" to R.drawable.buddy_confetti_celebrate,
+        "confused-hands" to R.drawable.buddy_confused_hands,
+        "confused-questions" to R.drawable.buddy_confused_questions,
+        "cool-hoodie" to R.drawable.buddy_cool_hoodie,
+        "cool-shades" to R.drawable.buddy_cool_shades,
+        "cozy-blanket" to R.drawable.buddy_cozy_blanket,
+        "curious-questions" to R.drawable.buddy_curious_questions,
+        "dizzy" to R.drawable.buddy_dizzy,
+        "exhausted" to R.drawable.buddy_exhausted,
+        "flaming-angry" to R.drawable.buddy_flaming_angry,
+        "giggle-sparkle" to R.drawable.buddy_giggle_sparkle,
+        "got-idea" to R.drawable.buddy_got_idea,
+        "grr-fists" to R.drawable.buddy_grr_fists,
+        "heart-hug" to R.drawable.buddy_heart_hug,
+        "heart-hug-soft" to R.drawable.buddy_heart_hug_soft,
+        "heart-hug-wink" to R.drawable.buddy_heart_hug_wink,
+        "heartbroken" to R.drawable.buddy_heartbroken,
+        "hello-peek" to R.drawable.buddy_hello_peek,
+        "hi-bubble" to R.drawable.buddy_hi_bubble,
+        "hmm-question" to R.drawable.buddy_hmm_question,
+        "hmm-unsure" to R.drawable.buddy_hmm_unsure,
+        "hmph-angry" to R.drawable.buddy_hmph_angry,
+        "hooray-confetti" to R.drawable.buddy_hooray_confetti,
+        "idea-bulb" to R.drawable.buddy_idea_bulb,
+        "laptop-typing" to R.drawable.buddy_laptop_typing,
+        "laugh-tongue" to R.drawable.buddy_laugh_tongue,
+        "lets-go" to R.drawable.buddy_lets_go,
+        "love-hands" to R.drawable.buddy_love_hands,
+        "love-heart" to R.drawable.buddy_love_heart,
+        "megaphone" to R.drawable.buddy_megaphone,
+        "miss-you-hearts" to R.drawable.buddy_miss_you_hearts,
+        "mug-break" to R.drawable.buddy_mug_break,
+        "music-dance" to R.drawable.buddy_music_dance,
+        "music-notes" to R.drawable.buddy_music_notes,
+        "noodles" to R.drawable.buddy_noodles,
+        "oh-surprised" to R.drawable.buddy_oh_surprised,
+        "party-glow" to R.drawable.buddy_party_glow,
+        "peace-wink" to R.drawable.buddy_peace_wink,
+        "peek-door" to R.drawable.buddy_peek_door,
+        "peek-hello" to R.drawable.buddy_peek_hello,
+        "peek-surprise" to R.drawable.buddy_peek_surprise,
+        "perfect-thumbs" to R.drawable.buddy_perfect_thumbs,
+        "pondering" to R.drawable.buddy_pondering,
+        "raincloud" to R.drawable.buddy_raincloud,
+        "running" to R.drawable.buddy_running,
+        "sad-tear" to R.drawable.buddy_sad_tear,
+        "shy-heart" to R.drawable.buddy_shy_heart,
+        "shy-hearts" to R.drawable.buddy_shy_hearts,
+        "shy-hearts-2" to R.drawable.buddy_shy_hearts_2,
+        "sign-encourage" to R.drawable.buddy_sign_encourage,
+        "sign-thanks" to R.drawable.buddy_sign_thanks,
+        "sleep-blanket" to R.drawable.buddy_sleep_blanket,
+        "sleep-duvet" to R.drawable.buddy_sleep_duvet,
+        "sleep-pillow" to R.drawable.buddy_sleep_pillow,
+        "sleep-pillow-2" to R.drawable.buddy_sleep_pillow_2,
+        "sleep-pillow-3" to R.drawable.buddy_sleep_pillow_3,
+        "sleepy-zzz" to R.drawable.buddy_sleepy_zzz,
+        "sob-tears" to R.drawable.buddy_sob_tears,
+        "sorry-blush" to R.drawable.buddy_sorry_blush,
+        "sprout-calm" to R.drawable.buddy_sprout_calm,
+        "star-eyes" to R.drawable.buddy_star_eyes,
+        "star-hold" to R.drawable.buddy_star_hold,
+        "starstruck" to R.drawable.buddy_starstruck,
+        "surprised-alert" to R.drawable.buddy_surprised_alert,
+        "thinking-question" to R.drawable.buddy_thinking_question,
+        "thumbs-up" to R.drawable.buddy_thumbs_up,
+        "tired-lying" to R.drawable.buddy_tired_lying,
+        "tired-spiral" to R.drawable.buddy_tired_spiral,
+        "unsure-shrug" to R.drawable.buddy_unsure_shrug,
+        "wailing" to R.drawable.buddy_wailing,
+        "waiting-peek" to R.drawable.buddy_waiting_peek,
+        "warm-scarf" to R.drawable.buddy_warm_scarf,
+        "wave-bye" to R.drawable.buddy_wave_bye,
+        "wave-hello" to R.drawable.buddy_wave_hello,
+        "wave-sparkle" to R.drawable.buddy_wave_sparkle,
+        "working-laptop" to R.drawable.buddy_working_laptop,
+        "worried-hands" to R.drawable.buddy_worried_hands,
+        "yay-arms" to R.drawable.buddy_yay_arms,
+        "yay-cheer" to R.drawable.buddy_yay_cheer,
+    )
+
+    private val byName: Map<String, Int> = all.toMap()
+
+    /**
+     * Where the drawing actually sits on its 320 canvas, as fractions of it:
+     * x0, y0, x1, y1. The art is placed by face centre and baseline, so the
+     * ink is not centred in the square, and anything that has to hug the
+     * character (the light-mode disc) needs these, not the canvas.
+     */
+    private val bounds: Map<String, FloatArray> = mapOf(
+        "amazing-stars" to floatArrayOf(0.2f, 0.4781f, 0.7656f, 0.9594f),
+        "angry-fume" to floatArrayOf(0.2094f, 0.5f, 0.7875f, 0.9594f),
+        "angry-steam" to floatArrayOf(0.1406f, 0.3938f, 0.8438f, 0.9594f),
+        "aww-hands" to floatArrayOf(0.2938f, 0.5031f, 0.7594f, 0.9594f),
+        "boba" to floatArrayOf(0.275f, 0.5031f, 0.8094f, 0.9594f),
+        "bulb-idea" to floatArrayOf(0.2625f, 0.5281f, 0.8094f, 0.9594f),
+        "cat-head" to floatArrayOf(0.2594f, 0.5094f, 0.7406f, 0.9594f),
+        "cheer-arms" to floatArrayOf(0.1625f, 0.4031f, 0.8031f, 0.9594f),
+        "chill-lie" to floatArrayOf(0.2219f, 0.5062f, 0.775f, 0.9594f),
+        "coding" to floatArrayOf(0.2f, 0.4312f, 0.8469f, 0.9594f),
+        "coding-brackets" to floatArrayOf(0.25f, 0.5625f, 0.7844f, 0.9594f),
+        "coding-brackets-2" to floatArrayOf(0.2312f, 0.5062f, 0.7844f, 0.9594f),
+        "coding-laptop" to floatArrayOf(0.1438f, 0.5344f, 0.7406f, 0.9562f),
+        "confetti-celebrate" to floatArrayOf(0.2219f, 0.4781f, 0.7625f, 0.9594f),
+        "confused-hands" to floatArrayOf(0.2344f, 0.3719f, 0.8562f, 0.9594f),
+        "confused-questions" to floatArrayOf(0.1938f, 0.4625f, 0.8188f, 0.9594f),
+        "cool-hoodie" to floatArrayOf(0.2438f, 0.4438f, 0.725f, 0.9594f),
+        "cool-shades" to floatArrayOf(0.2f, 0.425f, 0.85f, 0.9594f),
+        "cozy-blanket" to floatArrayOf(0.2312f, 0.5406f, 0.7688f, 0.9594f),
+        "curious-questions" to floatArrayOf(0.2781f, 0.4812f, 0.7531f, 0.9594f),
+        "dizzy" to floatArrayOf(0.2531f, 0.4844f, 0.7906f, 0.9594f),
+        "exhausted" to floatArrayOf(0.1875f, 0.5375f, 0.775f, 0.9594f),
+        "flaming-angry" to floatArrayOf(0.2062f, 0.4938f, 0.7875f, 0.9594f),
+        "giggle-sparkle" to floatArrayOf(0.1781f, 0.5062f, 0.7156f, 0.9594f),
+        "got-idea" to floatArrayOf(0.2562f, 0.4188f, 0.8094f, 0.9594f),
+        "grr-fists" to floatArrayOf(0.2031f, 0.4875f, 0.7469f, 0.9594f),
+        "heart-hug" to floatArrayOf(0.1719f, 0.425f, 0.8375f, 0.9594f),
+        "heart-hug-soft" to floatArrayOf(0.2406f, 0.5125f, 0.7375f, 0.9594f),
+        "heart-hug-wink" to floatArrayOf(0.1625f, 0.3406f, 0.8125f, 0.9594f),
+        "heartbroken" to floatArrayOf(0.2438f, 0.3688f, 0.8594f, 0.9594f),
+        "hello-peek" to floatArrayOf(0.2438f, 0.4781f, 0.7562f, 0.9594f),
+        "hi-bubble" to floatArrayOf(0.2344f, 0.4469f, 0.7469f, 0.9594f),
+        "hmm-question" to floatArrayOf(0.2781f, 0.4094f, 0.8f, 0.9594f),
+        "hmm-unsure" to floatArrayOf(0.1719f, 0.5125f, 0.6812f, 0.9594f),
+        "hmph-angry" to floatArrayOf(0.1906f, 0.475f, 0.8375f, 0.9594f),
+        "hooray-confetti" to floatArrayOf(0.1938f, 0.4344f, 0.7875f, 0.9594f),
+        "idea-bulb" to floatArrayOf(0.2219f, 0.3812f, 0.9688f, 0.9594f),
+        "laptop-typing" to floatArrayOf(0.2375f, 0.3906f, 0.7844f, 0.9594f),
+        "laugh-tongue" to floatArrayOf(0.1875f, 0.4f, 0.8688f, 0.9594f),
+        "lets-go" to floatArrayOf(0.2094f, 0.4562f, 0.7906f, 0.9594f),
+        "love-hands" to floatArrayOf(0.2938f, 0.4719f, 0.8f, 0.9594f),
+        "love-heart" to floatArrayOf(0.2f, 0.4656f, 0.7844f, 0.9594f),
+        "megaphone" to floatArrayOf(0.2656f, 0.5438f, 0.7969f, 0.9594f),
+        "miss-you-hearts" to floatArrayOf(0.2906f, 0.4531f, 0.7844f, 0.9594f),
+        "mug-break" to floatArrayOf(0.175f, 0.4062f, 0.825f, 0.9594f),
+        "music-dance" to floatArrayOf(0.1531f, 0.4688f, 0.7344f, 0.9594f),
+        "music-notes" to floatArrayOf(0.2656f, 0.4594f, 0.8062f, 0.9594f),
+        "noodles" to floatArrayOf(0.2281f, 0.5406f, 0.7594f, 0.9594f),
+        "oh-surprised" to floatArrayOf(0.2969f, 0.4688f, 0.8156f, 0.9594f),
+        "party-glow" to floatArrayOf(0.2094f, 0.4781f, 0.775f, 0.9594f),
+        "peace-wink" to floatArrayOf(0.225f, 0.5281f, 0.7344f, 0.9594f),
+        "peek-door" to floatArrayOf(0.25f, 0.45f, 0.7375f, 0.9594f),
+        "peek-hello" to floatArrayOf(0.2219f, 0.3562f, 0.8594f, 0.9594f),
+        "peek-surprise" to floatArrayOf(0.2188f, 0.4688f, 0.7125f, 0.9594f),
+        "perfect-thumbs" to floatArrayOf(0.2531f, 0.4188f, 0.7906f, 0.9594f),
+        "pondering" to floatArrayOf(0.1875f, 0.3656f, 0.7156f, 0.9594f),
+        "raincloud" to floatArrayOf(0.2719f, 0.2375f, 0.7281f, 0.9594f),
+        "running" to floatArrayOf(0.0312f, 0.4344f, 0.6938f, 0.9594f),
+        "sad-tear" to floatArrayOf(0.2812f, 0.4969f, 0.775f, 0.9594f),
+        "shy-heart" to floatArrayOf(0.275f, 0.4188f, 0.7938f, 0.9594f),
+        "shy-hearts" to floatArrayOf(0.2125f, 0.3906f, 0.8656f, 0.9594f),
+        "shy-hearts-2" to floatArrayOf(0.2781f, 0.4844f, 0.7844f, 0.9594f),
+        "sign-encourage" to floatArrayOf(0.1812f, 0.4688f, 0.7906f, 0.9594f),
+        "sign-thanks" to floatArrayOf(0.2281f, 0.5094f, 0.7312f, 0.9594f),
+        "sleep-blanket" to floatArrayOf(0.15f, 0.3594f, 0.875f, 0.9594f),
+        "sleep-duvet" to floatArrayOf(0.1812f, 0.3719f, 0.8219f, 0.9594f),
+        "sleep-pillow" to floatArrayOf(0.1406f, 0.4844f, 0.7938f, 0.9594f),
+        "sleep-pillow-2" to floatArrayOf(0.1969f, 0.525f, 0.8f, 0.9594f),
+        "sleep-pillow-3" to floatArrayOf(0.0969f, 0.4844f, 0.8125f, 0.9594f),
+        "sleepy-zzz" to floatArrayOf(0.2125f, 0.475f, 0.7906f, 0.9594f),
+        "sob-tears" to floatArrayOf(0.2438f, 0.4969f, 0.7969f, 0.9594f),
+        "sorry-blush" to floatArrayOf(0.2781f, 0.4969f, 0.7875f, 0.9594f),
+        "sprout-calm" to floatArrayOf(0.2469f, 0.4031f, 0.7469f, 0.9594f),
+        "star-eyes" to floatArrayOf(0.1719f, 0.3469f, 0.8062f, 0.9594f),
+        "star-hold" to floatArrayOf(0.1562f, 0.4375f, 0.8156f, 0.9594f),
+        "starstruck" to floatArrayOf(0.2281f, 0.525f, 0.7469f, 0.9594f),
+        "surprised-alert" to floatArrayOf(0.2f, 0.4938f, 0.7594f, 0.9594f),
+        "thinking-question" to floatArrayOf(0.2562f, 0.3125f, 0.8312f, 0.9594f),
+        "thumbs-up" to floatArrayOf(0.1688f, 0.4031f, 0.8312f, 0.9594f),
+        "tired-lying" to floatArrayOf(0.2062f, 0.5094f, 0.7938f, 0.9594f),
+        "tired-spiral" to floatArrayOf(0.3125f, 0.3969f, 0.8406f, 0.9594f),
+        "unsure-shrug" to floatArrayOf(0.2688f, 0.3188f, 0.8031f, 0.9594f),
+        "wailing" to floatArrayOf(0.2438f, 0.5125f, 0.7312f, 0.9594f),
+        "waiting-peek" to floatArrayOf(0.225f, 0.5312f, 0.7781f, 0.9594f),
+        "warm-scarf" to floatArrayOf(0.1969f, 0.4719f, 0.775f, 0.9594f),
+        "wave-bye" to floatArrayOf(0.2656f, 0.475f, 0.8031f, 0.9594f),
+        "wave-hello" to floatArrayOf(0.0406f, 0.3125f, 0.8219f, 0.9594f),
+        "wave-sparkle" to floatArrayOf(0.2188f, 0.3938f, 0.8469f, 0.9594f),
+        "working-laptop" to floatArrayOf(0.2406f, 0.5125f, 0.8188f, 0.9594f),
+        "worried-hands" to floatArrayOf(0.1969f, 0.4656f, 0.7375f, 0.9594f),
+        "yay-arms" to floatArrayOf(0.2094f, 0.4469f, 0.7625f, 0.9594f),
+        "yay-cheer" to floatArrayOf(0.2219f, 0.4688f, 0.7938f, 0.9594f),
+    )
+
+    fun boundsOf(name: String): FloatArray = bounds[name] ?: floatArrayOf(0.1f, 0.1f, 0.9f, 0.9f)
+
+    fun id(name: String): Int = byName[name] ?: byName.getValue(FALLBACK)
+
+    /** The face the buddy wears for a state. */
+    fun forState(state: BuddyState, small: Boolean = false): String {
+        val pair = STATE_FACE[state] ?: return FALLBACK
+        return if (small) pair.second else pair.first
+    }
+
+    /** state to (full-size face, small-size face). */
+    private val STATE_FACE: Map<BuddyState, Pair<String, String>> = mapOf(
+        BuddyState.Idle to ("wave-hello" to "wave-hello"),
+        BuddyState.Listening to ("surprised-alert" to "surprised-alert"),
+        BuddyState.Thinking to ("thinking-question" to "thinking-question"),
+        BuddyState.Writing to ("coding" to "coding"),
+        BuddyState.Done to ("cheer-arms" to "cheer-arms"),
+        BuddyState.Error to ("oh-surprised" to "oh-surprised"),
+        BuddyState.Offline to ("sleepy-zzz" to "sleepy-zzz"),
+        BuddyState.Happy to ("laugh-tongue" to "laugh-tongue"),
+        BuddyState.Curious to ("hmm-question" to "hmm-question"),
+        BuddyState.Surprised to ("star-eyes" to "star-eyes"),
+        BuddyState.Wink to ("peace-wink" to "peace-wink"),
+        BuddyState.Love to ("heart-hug" to "heart-hug"),
+        BuddyState.Sleepy to ("sleep-blanket" to "sleep-blanket"),
+    )
+
+    /**
+     * Feelings that are not a state: the ones the buddy can throw as a
+     * reaction and then hand back to whatever the engine is doing. The order
+     * is the order the gallery shows them in.
+     */
+    val reactions: List<String> = listOf(
+        "heart-hug-soft", "heart-hug-wink", "shy-hearts", "shy-heart",
+        "love-heart", "aww-hands", "thumbs-up", "perfect-thumbs",
+        "starstruck", "amazing-stars", "confetti-celebrate", "hooray-confetti",
+        "party-glow", "giggle-sparkle", "laugh-tongue", "cheer-arms",
+        "yay-arms", "yay-cheer", "lets-go", "running",
+        "hi-bubble", "wave-hello", "wave-bye", "wave-sparkle",
+        "peek-hello", "peek-surprise", "peek-door", "hello-peek",
+        "cool-shades", "cool-hoodie", "music-dance", "music-notes",
+        "boba", "noodles", "mug-break", "cozy-blanket",
+        "warm-scarf", "sprout-calm", "cat-head", "bulb-idea",
+        "got-idea", "idea-bulb", "megaphone", "star-hold",
+        "star-eyes", "thinking-question", "pondering", "hmm-question",
+        "hmm-unsure", "curious-questions", "confused-questions", "confused-hands",
+        "unsure-shrug", "really-question", "oh-surprised", "surprised-alert",
+        "dizzy", "exhausted", "tired-spiral", "tired-lying",
+        "sleepy-zzz", "sleep-pillow", "sleep-pillow-2", "sleep-pillow-3",
+        "sleep-blanket", "sleep-duvet", "waiting-peek", "coding",
+        "coding-laptop", "coding-brackets", "coding-brackets-2", "working-laptop",
+        "laptop-typing", "sign-thanks", "sign-encourage", "peace-wink",
+        "sorry-blush", "worried-hands", "shy-hearts-2", "miss-you-hearts",
+        "sad-tear", "sob-tears", "wailing", "heartbroken",
+        "raincloud", "angry-steam", "angry-fume", "grr-fists",
+        "hmph-angry", "flaming-angry", "chill-lie",
+    ).filter { byName.containsKey(it) }
+
+    private const val FALLBACK = "wave-hello"
+}
