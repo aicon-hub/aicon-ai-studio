@@ -9,12 +9,20 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -192,6 +200,8 @@ fun BuddyAvatar(
 ) {
     val speed = if (calm) 2.6f else 1f
     val depth = if (reduced) 0f else if (calm) 0.4f else 1f
+    val face = BuddyFaces.forState(state, small = diameter < 56.dp)
+    val night = studioIsDark()
 
     val motion = rememberInfiniteTransition(label = "buddy")
     val breath by motion.animateFloat(
@@ -212,49 +222,72 @@ fun BuddyAvatar(
         ),
         label = "sway",
     )
-    val spin by motion.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween((Studio.RingMs * speed).toInt(), easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "spin",
-    )
 
-    // A kick per real event: one token, one stroke. Nothing here ticks alone.
+    // A kick per real event: one token, one small hop. Nothing ticks alone.
     val kick = remember { Animatable(0f) }
     LaunchedEffect(pulse) {
         if (pulse == 0 || reduced) return@LaunchedEffect
         kick.snapTo(1f)
-        kick.animateTo(0f, tween(if (reduced) 420 else Studio.PulseMs))
+        kick.animateTo(0f, tween(Studio.PulseMs))
     }
 
-    // Idle keeps its blink: the one timer the sheet allows.
-    val blink = remember { Animatable(0f) }
+    // A blink is the whole sticker squashing for a moment. On a still drawing
+    // that is what reads as a blink, and it keeps the character moving without
+    // a second sprite per pose.
+    val blink = remember { Animatable(1f) }
     LaunchedEffect(state, reduced) {
-        if (state != BuddyState.Idle || reduced) return@LaunchedEffect
+        if (reduced) return@LaunchedEffect
         while (true) {
-            kotlinx.coroutines.delay(Random.nextLong(4000, 6000))
-            blink.snapTo(1f)
-            blink.animateTo(0f, tween(120))
+            kotlinx.coroutines.delay(Random.nextLong(3200, 6200))
+            blink.snapTo(0.88f)
+            blink.animateTo(1f, tween(140))
         }
     }
 
-    Canvas(
+    val backing = MaterialTheme.colorScheme.surface
+    val ring = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+
+    Box(
         modifier = modifier.size(diameter),
+        contentAlignment = Alignment.Center,
     ) {
-        val detail = buddyDetailFor(size.minDimension)
-        drawBuddy(
-            state = state,
-            detail = detail,
-            // Under the phone's setting the character holds one legible frame.
-            breath = if (reduced) 0.5f else breath,
-            sway = if (reduced) 0.5f else sway,
-            spin = if (reduced) 0.35f else spin,
-            kick = if (reduced) 0f else kick.value,
-            blink = if (state == BuddyState.Idle) blink.value else 0f,
-            depth = depth,
+        // Small instances in light mode only. The art was drawn on black, so a
+        // white-bodied face has no edge against cream paper at 34 dp, and the
+        // disc is what gives it one. The disc is centred on the drawing's own
+        // bounds rather than on the canvas, because the art sits on a baseline
+        // and is not centred in its square; at large sizes the disc would read
+        // as a frame with the character floating off-centre inside it, so
+        // there is none above 48 dp.
+        if (!night && diameter <= 48.dp) {
+            val b = BuddyFaces.boundsOf(face)
+            Canvas(Modifier.fillMaxSize()) {
+                val cx = (b[0] + b[2]) * 0.5f * size.width
+                val cy = (b[1] + b[3]) * 0.5f * size.height
+                val r = maxOf(b[2] - b[0], b[3] - b[1]) * 0.5f * size.minDimension * 1.04f
+                drawCircle(color = backing, radius = r, center = Offset(cx, cy))
+                drawCircle(
+                    color = ring,
+                    radius = r - 0.5.dp.toPx(),
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+            }
+        }
+        Image(
+            painter = painterResource(BuddyFaces.id(face)),
+            contentDescription = state.label(),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize(0.96f)
+                .graphicsLayer {
+                    val b = if (reduced) 0.5f else breath
+                    scaleX = 1f + 0.02f * depth * (b - 0.5f)
+                    scaleY = (1f + 0.05f * depth * (b - 0.5f)) *
+                        (if (reduced) 1f else blink.value)
+                    rotationZ = (sway - 0.5f) * 4f * depth
+                    translationY = -2.5.dp.toPx() * depth * (b - 0.5f) -
+                        kick.value * 3.dp.toPx()
+                },
         )
     }
 }
